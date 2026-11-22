@@ -1,0 +1,39 @@
+# Kontrak API GHOSTING
+
+Versi 0.1.0. Base path /api; seluruh contoh memakai data sintetis. Kontrak mesin lengkap: openapi.json.
+
+| Method | Endpoint | Akses | Fungsi |
+|---|---|---|---|
+| GET | /api/ghosting/health | Publik; API key mitra opsional | Status database dan layanan |
+| GET | /api/ghosting/destinations | Publik; API key mitra opsional | Daftar destinasi terbit |
+| GET | /api/ghosting/destinations/{id} | Publik; API key mitra opsional | Detail budaya dan ringkasan pengalaman |
+| GET | /api/ghosting/events | Publik; API key mitra opsional | Informasi event aktif |
+| GET | /api/ghosting/flag-categories | Publik; API key mitra opsional | Kategori green flag dan red flag |
+| POST | /api/ghosting/recommendations | Publik; API key mitra opsional | Rekomendasi dengan alasan |
+| POST | /api/ghosting/itineraries/generate | Publik; API key mitra opsional | Generate itinerary satu hari |
+| GET | /api/ghosting/itineraries | Token pengguna | Itinerary milik pengguna |
+| POST | /api/ghosting/itineraries | Token pengguna | Simpan itinerary dengan perhitungan server |
+| GET | /api/ghosting/itineraries/{id} | Token pengguna | Baca itinerary milik sendiri |
+| PUT | /api/ghosting/itineraries/{id} | Token pengguna | Hitung ulang dan ubah itinerary |
+| DELETE | /api/ghosting/itineraries/{id} | Token pengguna | Hapus itinerary milik sendiri |
+| GET | /api/ghosting/destinations/{id}/reviews | Publik; API key mitra opsional | Testimoni terbit pada destinasi |
+| PUT | /api/ghosting/destinations/{id}/review | Token pengguna | Buat atau perbarui satu testimoni milik sendiri |
+| DELETE | /api/ghosting/destinations/{id}/review | Token pengguna | Hapus testimoni milik sendiri |
+| GET | /api/ghosting/me/reviews | Token pengguna | Testimoni milik sendiri termasuk draf atau tersembunyi |
+| POST | /api/ghosting/reviews/{id}/reports | Token pengguna | Laporkan testimoni terbit |
+| GET | /api/ghosting/favorites | Token pengguna | Daftar tempat tersimpan milik sendiri |
+| PUT | /api/ghosting/favorites/{id} | Token pengguna | Simpan destinasi sebagai favorit secara idempoten |
+| DELETE | /api/ghosting/favorites/{id} | Token pengguna | Hapus destinasi favorit milik sendiri |
+| POST | /api/ghosting/admin/reviews/{id}/moderation | Superuser | Moderasi testimoni oleh admin superuser |
+
+Endpoint akun: POST /api/auth/records untuk registrasi, POST /api/auth/auth-with-password untuk login, POST /api/auth/auth-refresh untuk pembaruan token.
+
+Daftar memakai items, page, perPage, totalItems, dan totalPages. Batas perPage 1–100. Status umum 400 untuk input tidak valid, 401 untuk autentikasi, 403 untuk kewenangan, 404 untuk data tidak tersedia atau bukan milik pengguna, 429 untuk rate limit gateway.
+
+Simpan atau ubah itinerary mengirim title dan preferences; agenda dihitung ulang di server. Generate tidak menyimpan data akun. Rencana dengan pilihan wajib yang tidak muat diberi status partial dan unscheduled.
+
+PUT testimoni membuat atau memperbarui satu record per pengguna/destinasi; status hidden hanya dapat diubah melalui admin. GET testimoni publik tidak mengekspos identitas akun.
+
+API key salah ditolak. Akses informasi publik tanpa key tetap tersedia. API key tidak memberi akses ke itinerary pengguna. Dua key mitra yang berbeda dibuat di .env pada STB.
+
+Data uji tidak mengklaim kondisi wisata nyata. Informasi dua mitra masih not_connected; belum ada pemanggilan API Education atau Health.

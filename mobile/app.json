@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "GHOSTING",
+    "slug": "ghosting",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "id.stopthewedding.ghosting"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#5745B8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "id.stopthewedding.ghosting"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store"
+    ],
+    "scheme": "ghosting"
+  }
+}

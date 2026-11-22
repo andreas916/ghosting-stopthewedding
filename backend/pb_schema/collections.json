@@ -1,0 +1,673 @@
+[
+  {
+    "id": "_pb_users_auth_",
+    "listRule": "id = @request.auth.id",
+    "viewRule": "id = @request.auth.id",
+    "createRule": "",
+    "updateRule": "id = @request.auth.id",
+    "deleteRule": "id = @request.auth.id",
+    "name": "users",
+    "type": "auth",
+    "fields": [
+      {
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "help": "",
+        "hidden": false,
+        "id": "text3208210256",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "cost": 0,
+        "help": "",
+        "hidden": true,
+        "id": "password901924565",
+        "max": 0,
+        "min": 8,
+        "name": "password",
+        "pattern": "",
+        "presentable": false,
+        "required": true,
+        "system": true,
+        "type": "password"
+      },
+      {
+        "autogeneratePattern": "[a-zA-Z0-9]{50}",
+        "help": "",
+        "hidden": true,
+        "id": "text2504183744",
+        "max": 60,
+        "min": 30,
+        "name": "tokenKey",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "exceptDomains": [],
+        "help": "",
+        "hidden": false,
+        "id": "email3885137012",
+        "name": "email",
+        "onlyDomains": [],
+        "presentable": false,
+        "required": true,
+        "system": true,
+        "type": "email"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "bool1547992806",
+        "name": "emailVisibility",
+        "presentable": false,
+        "required": false,
+        "system": true,
+        "type": "bool"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "bool256245529",
+        "name": "verified",
+        "presentable": false,
+        "required": false,
+        "system": true,
+        "type": "bool"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "text1579384326",
+        "max": 255,
+        "min": 0,
+        "name": "name",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "file376926767",
+        "maxSelect": 1,
+        "maxSize": 0,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/svg+xml",
+          "image/gif",
+          "image/webp"
+        ],
+        "name": "avatar",
+        "presentable": false,
+        "protected": false,
+        "required": false,
+        "system": false,
+        "thumbs": [],
+        "type": "file"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389176",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "id": "autodate3332085495",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_tokenKey__pb_users_auth_` ON `users` (`tokenKey`)",
+      "CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `users` (`email`) WHERE `email` != ''"
+    ],
+    "created": "2026-11-06 18:01:26.160Z",
+    "updated": "2026-11-06 18:01:26.243Z",
+    "system": false,
+    "authRule": "",
+    "manageRule": null,
+    "authAlert": {
+      "enabled": true,
+      "emailTemplate": {
+        "subject": "Login from a new location",
+        "body": "<p>Hello,</p>\n<p>We noticed a login to your {APP_NAME} account from a new location:</p>\n<p><em>{ALERT_INFO}</em></p>\n<p><strong>If this wasn't you, you should immediately change your {APP_NAME} account password to revoke access from all other locations.</strong></p>\n<p>If this was you, you may disregard this email.</p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+      }
+    },
+    "oauth2": {
+      "providers": [],
+      "mappedFields": {
+        "id": "",
+        "name": "name",
+        "username": "",
+        "avatarURL": "avatar"
+      },
+      "enabled": false
+    },
+    "passwordAuth": {
+      "enabled": true,
+      "identityFields": [
+        "email"
+      ]
+    },
+    "mfa": {
+      "enabled": false,
+      "duration": 600,
+      "rule": ""
+    },
+    "otp": {
+      "enabled": false,
+      "duration": 180,
+      "length": 8,
+      "emailTemplate": {
+        "subject": "OTP for {APP_NAME}",
+        "body": "<p>Hello,</p>\n<p>Your one-time password is: <strong>{OTP}</strong></p>\n<p><i>If you didn't ask for the one-time password, you can ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+      }
+    },
+    "authToken": {
+      "duration": 432000
+    },
+    "passwordResetToken": {
+      "duration": 1800
+    },
+    "emailChangeToken": {
+      "duration": 1800
+    },
+    "verificationToken": {
+      "duration": 86400
+    },
+    "fileToken": {
+      "duration": 180
+    },
+    "verificationTemplate": {
+      "subject": "Verify your {APP_NAME} email",
+      "body": "<p>Hello,</p>\n<p>Thank you for joining us at {APP_NAME}.</p>\n<p>Click on the button below to verify your email address.</p>\n<p>\n  <a class=\"btn\" href=\"{APP_URL}/_/#/auth/confirm-verification/{TOKEN}\" target=\"_blank\" rel=\"noopener\">Verify</a>\n</p>\n<p><i>If you didn't recently register, please ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+    },
+    "resetPasswordTemplate": {
+      "subject": "Reset your {APP_NAME} password",
+      "body": "<p>Hello,</p>\n<p>Click on the button below to reset your password.</p>\n<p>\n  <a class=\"btn\" href=\"{APP_URL}/_/#/auth/confirm-password-reset/{TOKEN}\" target=\"_blank\" rel=\"noopener\">Reset password</a>\n</p>\n<p><i>If you didn't ask to reset your password, please ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+    },
+    "confirmEmailChangeTemplate": {
+      "subject": "Confirm your {APP_NAME} new email address",
+      "body": "<p>Hello,</p>\n<p>Click on the button below to confirm your new email address.</p>\n<p>\n  <a class=\"btn\" href=\"{APP_URL}/_/#/auth/confirm-email-change/{TOKEN}\" target=\"_blank\" rel=\"noopener\">Confirm new email</a>\n</p>\n<p><i>If you didn't ask to change your email address, please ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+    }
+  },
+  {
+    "id": "ghdest000000001",
+    "name": "destinations",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "name",
+        "type": "text",
+        "required": true,
+        "max": 120
+      },
+      {
+        "name": "region",
+        "type": "text",
+        "required": true,
+        "max": 80
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "required": true,
+        "max": 3000
+      },
+      {
+        "name": "categories",
+        "type": "json"
+      },
+      {
+        "name": "cost",
+        "type": "number",
+        "min": 0,
+        "max": 100000000,
+        "onlyInt": true
+      },
+      {
+        "name": "cost_known",
+        "type": "bool"
+      },
+      {
+        "name": "duration_minutes",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 1440,
+        "onlyInt": true
+      },
+      {
+        "name": "open_time",
+        "type": "text",
+        "required": true,
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      {
+        "name": "close_time",
+        "type": "text",
+        "required": true,
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      {
+        "name": "closed_dates",
+        "type": "json"
+      },
+      {
+        "name": "latitude",
+        "type": "number",
+        "min": -90,
+        "max": 90
+      },
+      {
+        "name": "longitude",
+        "type": "number",
+        "min": -180,
+        "max": 180
+      },
+      {
+        "name": "access_notes",
+        "type": "text",
+        "max": 2000
+      },
+      {
+        "name": "story",
+        "type": "text",
+        "max": 5000
+      },
+      {
+        "name": "etiquette",
+        "type": "text",
+        "max": 3000
+      },
+      {
+        "name": "hidden_gem",
+        "type": "bool"
+      },
+      {
+        "name": "curation_reason",
+        "type": "text",
+        "max": 2000
+      },
+      {
+        "name": "source",
+        "type": "text",
+        "required": true,
+        "max": 2000
+      },
+      {
+        "name": "information_updated_at",
+        "type": "text",
+        "required": true,
+        "max": 40
+      },
+      {
+        "name": "status",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": [
+          "draft",
+          "published",
+          "archived"
+        ]
+      },
+      {
+        "name": "is_demo",
+        "type": "bool"
+      }
+    ],
+    "indexes": []
+  },
+  {
+    "id": "gheven000000001",
+    "name": "events",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "name",
+        "type": "text",
+        "required": true,
+        "max": 120
+      },
+      {
+        "name": "destination",
+        "type": "relation",
+        "collectionId": "ghdest000000001",
+        "maxSelect": 1,
+        "required": true,
+        "cascadeDelete": true
+      },
+      {
+        "name": "event_date",
+        "type": "text",
+        "required": true,
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      {
+        "name": "start_time",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "end_time",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "cost",
+        "type": "number",
+        "min": 0,
+        "onlyInt": true
+      },
+      {
+        "name": "cost_known",
+        "type": "bool"
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "max": 3000
+      },
+      {
+        "name": "source",
+        "type": "text",
+        "required": true,
+        "max": 2000
+      },
+      {
+        "name": "information_updated_at",
+        "type": "text",
+        "required": true,
+        "max": 40
+      },
+      {
+        "name": "status",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": [
+          "draft",
+          "published",
+          "cancelled",
+          "archived"
+        ]
+      },
+      {
+        "name": "is_demo",
+        "type": "bool"
+      }
+    ],
+    "indexes": []
+  },
+  {
+    "id": "ghtrav000000001",
+    "name": "travel_times",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "from_id",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "to_id",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "mode",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": [
+          "car",
+          "motorcycle",
+          "walking"
+        ]
+      },
+      {
+        "name": "minutes",
+        "type": "number",
+        "min": 0,
+        "max": 1440,
+        "onlyInt": true
+      },
+      {
+        "name": "source",
+        "type": "text",
+        "required": true,
+        "max": 2000
+      },
+      {
+        "name": "information_updated_at",
+        "type": "text",
+        "required": true,
+        "max": 40
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_travel_route ON travel_times (from_id,to_id,mode)"
+    ]
+  },
+  {
+    "id": "ghrevi000000001",
+    "name": "reviews",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "user",
+        "type": "relation",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "required": true,
+        "cascadeDelete": true
+      },
+      {
+        "name": "destination",
+        "type": "relation",
+        "collectionId": "ghdest000000001",
+        "maxSelect": 1,
+        "required": true,
+        "cascadeDelete": true
+      },
+      {
+        "name": "text",
+        "type": "text",
+        "required": true,
+        "min": 10,
+        "max": 3000
+      },
+      {
+        "name": "visited_on",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "green_flags",
+        "type": "json"
+      },
+      {
+        "name": "red_flags",
+        "type": "json"
+      },
+      {
+        "name": "status",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": [
+          "draft",
+          "published",
+          "hidden"
+        ]
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_review_user_destination ON reviews (user,destination)"
+    ]
+  },
+  {
+    "id": "ghitin000000001",
+    "name": "itineraries",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "user",
+        "type": "relation",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "required": true,
+        "cascadeDelete": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "required": true,
+        "max": 120
+      },
+      {
+        "name": "preferences",
+        "type": "json",
+        "required": true,
+        "maxSize": 100000
+      },
+      {
+        "name": "plan",
+        "type": "json",
+        "required": true,
+        "maxSize": 1000000
+      }
+    ],
+    "indexes": []
+  },
+  {
+    "id": "ghfavo000000001",
+    "name": "favorites",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "user",
+        "type": "relation",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "required": true,
+        "cascadeDelete": true
+      },
+      {
+        "name": "destination",
+        "type": "relation",
+        "collectionId": "ghdest000000001",
+        "maxSelect": 1,
+        "required": true,
+        "cascadeDelete": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_favorite_user_destination ON favorites (user,destination)"
+    ]
+  },
+  {
+    "id": "ghrepo000000001",
+    "name": "reports",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "user",
+        "type": "relation",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "required": true,
+        "cascadeDelete": true
+      },
+      {
+        "name": "review",
+        "type": "relation",
+        "collectionId": "ghrevi000000001",
+        "maxSelect": 1,
+        "required": true,
+        "cascadeDelete": true
+      },
+      {
+        "name": "reason",
+        "type": "text",
+        "required": true,
+        "min": 10,
+        "max": 500
+      },
+      {
+        "name": "status",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": [
+          "pending",
+          "resolved"
+        ]
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_report_user_review ON reports (user,review)"
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "runtime": "real isolated PocketBase 0.40.5",
+  "checks": [
+    "register",
+    "login",
+    "recommendations",
+    "generate 3 stops total 28000",
+    "save/list/delete itinerary",
+    "favorite destination expansion",
+    "testimony and flag summary"
+  ],
+  "physical_device": "not_run",
+  "browser_ui": "not_run_environment_restriction",
+  "public_tunnel": "not_verified"
+}

@@ -1,0 +1,88 @@
+@baseUrl = http://127.0.0.1:8088/api
+@email = isi-email-akun-uji
+@password = isi-password-akun-uji
+@token = {{login.response.body.$.token}}
+@itineraryId = {{save.response.body.$.id}}
+
+### Status
+GET {{baseUrl}}/health
+
+### Destinasi demo
+GET {{baseUrl}}/ghosting/destinations
+
+### Registrasi
+POST {{baseUrl}}/auth/records
+Content-Type: application/json
+
+{"email":"{{email}}","password":"{{password}}","passwordConfirm":"{{password}}","name":"Pengguna Uji"}
+
+### Login
+# @name login
+POST {{baseUrl}}/auth/auth-with-password
+Content-Type: application/json
+
+{"identity":"{{email}}","password":"{{password}}"}
+
+### Generate itinerary
+POST {{baseUrl}}/ghosting/itineraries/generate
+Content-Type: application/json
+
+{
+  "region": "Wilayah Demo",
+  "date": "2026-12-05",
+  "start_time": "08:00",
+  "end_time": "17:00",
+  "budget": 100000,
+  "mode": "car",
+  "start_location_id": "demo-start",
+  "interests": [
+    "budaya"
+  ],
+  "must_visit_ids": [],
+  "event_ids": []
+}
+
+### Simpan itinerary
+# @name save
+POST {{baseUrl}}/ghosting/itineraries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Rencana budaya demo",
+  "preferences": {
+    "region": "Wilayah Demo",
+    "date": "2026-12-05",
+    "start_time": "08:00",
+    "end_time": "17:00",
+    "budget": 100000,
+    "mode": "car",
+    "start_location_id": "demo-start",
+    "interests": [
+      "budaya"
+    ],
+    "must_visit_ids": [],
+    "event_ids": []
+  }
+}
+
+### Daftar itinerary milik sendiri
+GET {{baseUrl}}/ghosting/itineraries
+Authorization: Bearer {{token}}
+
+### Testimoni
+PUT {{baseUrl}}/ghosting/destinations/demodest0000001/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "text": "Biaya jelas dan informasi budaya membantu kunjungan.",
+  "visited_on": "2026-11-01",
+  "green_flags": [
+    "biaya_transparan"
+  ],
+  "red_flags": []
+}
+
+### Detail dengan ringkasan flag
+GET {{baseUrl}}/ghosting/destinations/demodest0000001

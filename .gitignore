@@ -1,0 +1,28 @@
+# Local credentials and runtime configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Installed packages and generated bundles
+node_modules/
+.expo/
+dist/
+coverage/
+*.tsbuildinfo
+# Database and operational files
+pb_data/
+backups/
+*.db
+*.db-shm
+*.db-wal
+*.log
+__pycache__/
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+BACA_DULU.txt
+PANDUAN_REPOSITORI.md

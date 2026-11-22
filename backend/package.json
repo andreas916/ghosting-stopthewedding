@@ -1,0 +1,8 @@
+{
+  "name": "ghosting-backend",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "test": "node --test tests/domain.test.js"
+  }
+}

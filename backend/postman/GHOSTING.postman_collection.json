@@ -1,0 +1,445 @@
+{
+  "info": {
+    "name": "GHOSTING — STOPTHEWEDDING",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8088/api"
+    },
+    {
+      "key": "testEmail",
+      "value": ""
+    },
+    {
+      "key": "testPassword",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "destinationId",
+      "value": "demodest0000001"
+    },
+    {
+      "key": "itineraryId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Akun",
+      "item": [
+        {
+          "name": "Registrasi akun uji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/records",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"passwordConfirm\": \"{{testPassword}}\",\n  \"name\": \"Pengguna Demo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login akun uji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/auth-with-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GHOSTING",
+      "item": [
+        {
+          "name": "Status database dan layanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ghosting/health"
+          }
+        },
+        {
+          "name": "Daftar destinasi terbit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ghosting/destinations"
+          }
+        },
+        {
+          "name": "Detail budaya dan ringkasan pengalaman",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ghosting/destinations/{{destinationId}}"
+          }
+        },
+        {
+          "name": "Informasi event aktif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ghosting/events"
+          }
+        },
+        {
+          "name": "Kategori green flag dan red flag",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ghosting/flag-categories"
+          }
+        },
+        {
+          "name": "Rekomendasi dengan alasan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/recommendations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"region\": \"Wilayah Demo\",\n  \"interests\": [\n    \"budaya\"\n  ],\n  \"budget\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Generate itinerary satu hari",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/itineraries/generate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"region\": \"Wilayah Demo\",\n  \"date\": \"2026-12-05\",\n  \"start_time\": \"08:00\",\n  \"end_time\": \"17:00\",\n  \"budget\": 100000,\n  \"mode\": \"car\",\n  \"start_location_id\": \"demo-start\",\n  \"interests\": [\n    \"budaya\"\n  ],\n  \"must_visit_ids\": [],\n  \"event_ids\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Itinerary milik pengguna",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/itineraries"
+          }
+        },
+        {
+          "name": "Simpan itinerary dengan perhitungan server",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/itineraries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Jelajah budaya demo\",\n  \"preferences\": {\n    \"region\": \"Wilayah Demo\",\n    \"date\": \"2026-12-05\",\n    \"start_time\": \"08:00\",\n    \"end_time\": \"17:00\",\n    \"budget\": 100000,\n    \"mode\": \"car\",\n    \"start_location_id\": \"demo-start\",\n    \"interests\": [\n      \"budaya\"\n    ],\n    \"must_visit_ids\": [],\n    \"event_ids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('itineraryId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Baca itinerary milik sendiri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/itineraries/{{itineraryId}}"
+          }
+        },
+        {
+          "name": "Hitung ulang dan ubah itinerary",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/itineraries/{{itineraryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Jelajah budaya demo\",\n  \"preferences\": {\n    \"region\": \"Wilayah Demo\",\n    \"date\": \"2026-12-05\",\n    \"start_time\": \"08:00\",\n    \"end_time\": \"17:00\",\n    \"budget\": 100000,\n    \"mode\": \"car\",\n    \"start_location_id\": \"demo-start\",\n    \"interests\": [\n      \"budaya\"\n    ],\n    \"must_visit_ids\": [],\n    \"event_ids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus itinerary milik sendiri",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/itineraries/{{itineraryId}}"
+          }
+        },
+        {
+          "name": "Testimoni terbit pada destinasi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ghosting/destinations/{{destinationId}}/reviews"
+          }
+        },
+        {
+          "name": "Buat atau perbarui satu testimoni milik sendiri",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/destinations/{{destinationId}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Biaya jelas dan informasi budaya membantu kunjungan.\",\n  \"visited_on\": \"2026-11-01\",\n  \"green_flags\": [\n    \"biaya_transparan\"\n  ],\n  \"red_flags\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set('reviewId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus testimoni milik sendiri",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/destinations/{{destinationId}}/review"
+          }
+        },
+        {
+          "name": "Testimoni milik sendiri termasuk draf atau tersembunyi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/me/reviews"
+          }
+        },
+        {
+          "name": "Laporkan testimoni terbit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/reviews/{{reviewId}}/reports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Informasi ini perlu ditinjau kembali.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Daftar tempat tersimpan milik sendiri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/favorites"
+          }
+        },
+        {
+          "name": "Simpan destinasi sebagai favorit secara idempoten",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/favorites/{{destinationId}}"
+          }
+        },
+        {
+          "name": "Hapus destinasi favorit milik sendiri",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/favorites/{{destinationId}}"
+          }
+        },
+        {
+          "name": "Moderasi testimoni oleh admin superuser",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ghosting/admin/reviews/{{reviewId}}/moderation",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"hidden\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
