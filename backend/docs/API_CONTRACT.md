@@ -2,6 +2,8 @@
 
 Versi 0.1.0. Base path /api; seluruh contoh memakai data sintetis. Kontrak mesin lengkap: openapi.json.
 
+Base URL publik: https://stw.stei.site/api. Health: https://stw.stei.site/api/health. Domain K02 telah diuji kelompok pada 23 November 2026; konfirmasi API Registry masih menunggu informasi kelas.
+
 | Method | Endpoint | Akses | Fungsi |
 |---|---|---|---|
 | GET | /api/ghosting/health | Publik; API key mitra opsional | Status database dan layanan |

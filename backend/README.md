@@ -8,7 +8,7 @@ GHOSTING menyediakan informasi wisata dan budaya, rekomendasi, penyusunan itiner
 
 - Sudah dibuat: koleksi, migrasi otomatis, endpoint bisnis, autentikasi pengguna PocketBase, pemeriksaan kepemilikan itinerary/testimoni/favorit, moderasi admin, konfigurasi Docker dan gateway, contoh request, OpenAPI, serta pengujian.
 - Sudah diuji pada PocketBase asli versi 0.40.5 untuk Linux amd64: 19 pengujian aturan domain dan 6 kelompok pengujian API integrasi, seluruhnya lulus. Lihat docs/HASIL_UJI.md.
-- Pembaruan 23 November 2026: kelompok telah menjalankan core dan Nginx melalui Docker pada STB ARM64. Log yang dikirim menunjukkan health dan katalog berhasil, generator menghasilkan itinerary, serta seluruh 6 suite integrasi backend lulus di STB. Aplikasi telah terbuka pada HP tetapi koneksi ke URL Quick Tunnel gagal ditemukan; domain kelas dan uji API dari HP belum selesai.
+- Pembaruan 23 November 2026: core, gateway dan tunnel Docker berjalan pada STB ARM64. Enam suite integrasi backend lulus pada STB. Domain kelas https://stw.stei.site/api telah diuji melalui health HTTP 200 dan aplikasi Android: katalog, login/logout, itinerary tersimpan, favorit serta testimoni berhasil. Konfirmasi API Registry masih menunggu informasi kelas.
 - Dua mitra sudah ditentukan temanya: Education & Learning dan Health & Wellbeing. Koneksi ke API mereka belum diimplementasikan karena kontrak belum tersedia. Kolom integrations pada health endpoint menyatakan not_connected.
 - Seluruh 10 destinasi, satu event, dan matriks waktu perpindahan bawaan adalah DATA SINTETIS. Label is_demo menandainya. Data ini untuk pengujian, bukan informasi wisata nyata atau bukti event berlangsung.
 
@@ -109,24 +109,23 @@ Kedua key dapat diganti di .env dan diaktifkan dengan docker compose up -d. Kred
 
 ## Menjalankan contoh request
 
-Import postman/GHOSTING.postman_collection.json ke Postman. Isi baseUrl dengan http://IP_STB:8088/api setelah akses LAN diaktifkan, atau alamat HTTPS kelas setelah tunnel aktif. Isi testEmail dan testPassword sendiri, lalu jalankan registrasi, login, dan endpoint berikutnya. Token dicatat hanya pada environment Postman lokal; jangan commit environment yang berisi token.
+Import postman/GHOSTING.postman_collection.json ke Postman. Base URL publik bawaan adalah https://stw.stei.site/api. Untuk pengujian langsung pada STB, gunakan http://127.0.0.1:8088/api. Isi testEmail dan testPassword akun uji, lalu jalankan registrasi jika akun belum ada, login, dan endpoint berikutnya. Akun demo kelompok yang telah diuji adalah demo.stw@example.test; password disampaikan pengelola secara terpisah. Token dicatat hanya pada environment Postman lokal; jangan commit environment yang berisi token.
 
 Alternatif: gunakan api.http dengan extension REST Client di VS Code. Kontrak rinci tersedia di docs/openapi.json dan docs/API_CONTRACT.md.
 
-## Publikasi HTTPS setelah uji lokal berhasil
+## Publikasi HTTPS
 
-1. Pastikan kelas K01 atau K02 dan pesan slug yang tersedia di Registry. Kandidat alamat GHOSTING harus dikonfirmasi; tidak ada klaim bahwa domain telah terdaftar.
-2. Buat Cloudflare Tunnel sesuai akun dan ketentuan kelas, lalu tambahkan hostname satu tingkat pada domain kelas.
-3. Tujuan tunnel adalah HTTP gateway:80 pada jaringan Docker ini. Dashboard 8093 tidak dipublikasikan.
-4. Isi TUNNEL_TOKEN dalam .env, lalu jalankan:
+Domain kelompok K02 yang aktif adalah **stw.stei.site**. Base URL **https://stw.stei.site/api**; health **https://stw.stei.site/api/health**. Kelompok memverifikasi HTTP 200 melalui curl dan browser HP pada 23 November 2026.
+
+Connector bernama k02-stopthewedding berjalan sebagai service Docker `tunnel`. Token disimpan pada `.env` STB dan tidak disertakan pada repositori. Rute hostname API mengarah ke **HTTP gateway:80**, bukan localhost di container tunnel.
 
 ```bash
-docker compose --profile public up -d
+docker compose --profile public up -d tunnel
+docker compose --profile public ps
+curl -i --max-time 15 https://stw.stei.site/api/health
 ```
 
-5. Uji /api/health, katalog, login, penyimpanan itinerary, dan penolakan akses pengguna lain dari jaringan luar. Catat URL layanan dan dokumentasi dalam Registry.
-
-Quick tunnel acak dapat dipakai untuk uji sementara, tetapi bukan pengganti alamat kelas pada pengumpulan akhir.
+Deployment aktif berada pada `/www/apps/ghosting-backend`. STB dan koneksi internet harus tetap tersedia; pemutusan sesi SSH tidak otomatis menghentikan container. Entri API Registry belum dikonfirmasi dan menunggu tautan atau instruksi kelas.
 
 ## Operasional
 
@@ -147,15 +146,13 @@ python3 tests/integration.py --pocketbase /PATH/KE/BINARY/POCKETBASE
 
 Node diperlukan hanya untuk pengujian aturan domain, bukan untuk menjalankan kontainer PocketBase. Integrasi Python menggunakan database sementara dan akun acak, kemudian menghapusnya; pengujian tidak diarahkan ke database produksi STB.
 
-## Berkas pengumpulan yang masih harus dilengkapi
+## Status pengumpulan
 
-- URL publik dan entri API Registry milik kelompok.
-- URL repository GHOSTING dengan kode yang benar-benar dipasang.
-- Hasil uji Docker, STB ARM64, dan HTTPS publik beserta bukti.
-- Data wilayah nyata bila akan dipresentasikan sebagai informasi wisata nyata.
-- Identitas dan kontrak kedua mitra untuk dilanjutkan pada Tugas 3.
+Source tersedia pada https://github.com/andreas916/ghosting-stopthewedding. Backend pada STB dan akses HTTPS publik telah diuji; aplikasi Android berhasil memanggil API, login, menyimpan rencana/favorit dan mengirim testimoni. Rincian ada pada docs/HASIL_UJI.md.
 
-README.pdf dalam paket berfungsi sebagai dokumentasi awal. Isikan URL dan hasil deployment setelah langkah tersebut benar-benar selesai.
+Dokumentasi editable sedang diselaraskan dengan deployment tersebut. README.pdf teknis akan ditambahkan setelah peninjauan kelompok; PDF lama telah dikeluarkan agar tidak menyajikan status yang keliru. PDF dokumentasi aplikasi untuk form adalah berkas terpisah. Konfirmasi Registry serta distribusi akses mitra belum dicatat selesai.
+
+Identitas dua tema mitra sudah diketahui, tetapi layanan dan kontrak integrasinya belum disepakati. Status education dan health tetap not_connected sampai integrasi nyata dilakukan pada Tugas 3. Data wilayah nyata hanya diperlukan bila mengganti demonstrasi sintetis dengan informasi wisata nyata.
 
 ## Referensi teknis
 

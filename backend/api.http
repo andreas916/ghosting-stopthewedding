@@ -1,4 +1,4 @@
-@baseUrl = http://127.0.0.1:8088/api
+@baseUrl = https://stw.stei.site/api
 @email = isi-email-akun-uji
 @password = isi-password-akun-uji
 @token = {{login.response.body.$.token}}

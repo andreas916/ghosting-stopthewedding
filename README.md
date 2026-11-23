@@ -1,69 +1,75 @@
 # GHOSTING
 
-**STOPTHEWEDDING · K02 · Tourism & Culture Exchange · Tugas Besar TST × PAWM**
+**STOPTHEWEDDING · K02 · Tourism & Culture Exchange · TST × PAWM**
 
-Aplikasi informasi wisata untuk menjelajahi destinasi dan acara budaya, menyusun itinerary satu hari, serta berbagi testimoni green flag dan red flag. GHOSTING tidak menangani reservasi atau penjualan tiket.
+GHOSTING membantu pengguna menemukan destinasi dan acara budaya, menyusun itinerary satu hari, serta berbagi pengalaman melalui testimoni green flag dan red flag.
 
-## Susunan proyek
+## Layanan publik
 
-| Lokasi | Isi |
+| Alamat | Kegunaan |
 | --- | --- |
-| `backend/` | Microservice PocketBase, aturan domain, migrasi, Nginx, Docker, kontrak API dan tes |
-| `mobile/` | Aplikasi Expo dari proyek lokal anggota kelompok, termasuk logo PNG terbaru |
-| `docs/` | Dokumentasi editable untuk milestone Tugas 2 |
-| `scripts/salin-mobile.cjs` | Menyalin source mobile lokal tanpa mengubah folder asal |
+| https://stw.stei.site/api | Base URL API |
+| https://stw.stei.site/api/health | Status layanan dan database |
+| https://stw.stei.site/api/ghosting/destinations | Katalog destinasi |
 
-Jika folder `mobile/` belum berisi `package.json`, jalankan langkah persiapan pada `PANDUAN_REPOSITORI.md` terlebih dahulu. Paket persiapan repositori tidak menyertakan ulang mobile versi lama agar perubahan logo anggota kelompok tidak tertimpa.
+Layanan berjalan pada STB melalui PocketBase, Nginx dan Cloudflare Tunnel dalam Docker. Seluruh destinasi, acara dan estimasi perpindahan bawaan merupakan **data sintetis untuk demonstrasi**.
 
-## Status implementasi
+## Struktur repositori
 
-- Backend telah dijalankan kelompok di STB melalui Docker. Log kelompok memperlihatkan health, katalog dan generator berhasil, serta 6 suite integrasi backend lulus.
-- Pemeriksaan awal source mobile: TypeScript dan ESLint lulus, 10 tes Jest lulus, ekspor bundle web dan Android lulus. Bundle Android bukan APK.
-- Aplikasi berhasil dibuka di HP. Screenshot awal menampilkan halaman Jelajah dan keadaan gagal terhubung (`UnknownHostException`), sehingga pengambilan data, login dan penyimpanan di HP belum dinyatakan berhasil.
-- Quick Tunnel sebelumnya belum dapat diakses dari HP. Status STB/tunnel akan dicek ketika anggota pengelola STB tersedia. Domain kelas K02 dan API Registry masih menunggu penyelesaian akses/informasi kelas.
-- Education & Learning serta Health & Wellbeing adalah dua tema mitra. Layanan dan kontrak mereka belum disepakati; belum ada integrasi aktif.
-- Semua destinasi, acara dan matriks perpindahan bawaan adalah data sintetis untuk demonstrasi.
+| Folder | Isi |
+| --- | --- |
+| `backend/` | Microservice, migrasi, aturan domain, gateway, Docker dan dokumentasi API |
+| `mobile/` | Aplikasi Expo/React Native, navigasi, layanan API, aset dan tes |
+| `scripts/` | Utilitas penyalinan source pengembangan |
 
-## Menjalankan mobile di laptop
+Petunjuk terperinci tersedia pada [README backend](backend/README.md) dan [README mobile](mobile/README.md). Kontrak tersedia sebagai [OpenAPI](backend/docs/openapi.json), [koleksi Postman](backend/postman/GHOSTING.postman_collection.json), dan [kontrak API](backend/docs/API_CONTRACT.md).
 
-Dari folder `mobile`:
+## Menjalankan aplikasi
+
+Dari checkout repositori, jalankan pada laptop:
 
 ```sh
+cd mobile
 npm ci
 npm run setup
 npx expo start
 ```
 
-Buka dengan Expo Go yang mendukung SDK 57. Laptop dan HP menggunakan jaringan yang saling menjangkau. Jika dibutuhkan, `npx expo start --tunnel` membuat tunnel Metro; itu terpisah dari tunnel API di STB. Alamat API dapat diubah melalui Profil → Pengaturan koneksi.
+Buka menggunakan Expo Go yang mendukung SDK 57. Jika `.env` sudah ada, pastikan `EXPO_PUBLIC_API_URL=https://stw.stei.site/api`; script setup tidak menimpa konfigurasi yang sudah ada. Alamat tersimpan pada **Profil → Pengaturan koneksi** mengalahkan alamat bawaan source.
 
-Akun demo belum ditetapkan. Setelah API aktif, buat akun fiktif lewat aplikasi; jangan gunakan identitas pribadi asli. Kredensial demo dan hasil uji HP ditambahkan ke dokumentasi setelah benar-benar dicoba.
+Akun uji yang telah digunakan: `demo.stw@example.test` (Penjelajah Demo). Password akun demo diberikan pengelola kelompok secara terpisah. Pengguna juga dapat membuat akun uji melalui layar Daftar. Gunakan identitas fiktif.
 
-## Menjalankan backend di STB
+## Menjalankan backend
 
-Untuk deployment yang SUDAH ada, gunakan `/www/apps/ghosting-backend` seperti selama ini. Penataan repositori tidak mengharuskan pemindahan deployment atau database STB.
-
-Untuk deployment baru dari checkout repositori, masuk ke folder `backend`, buat konfigurasi dengan `python3 scripts/setup_env.py`, lalu jalankan `docker compose up -d --build`. Gateway lokal berada pada `http://127.0.0.1:8088/api` dan dashboard admin hanya pada port lokal 8093. Detail arsitektur, akses dan endpoint ada di `backend/README.md`.
-
-Frontend, Metro dan build APK dijalankan di laptop; STB hanya menjalankan layanan backend yang diizinkan tugas.
-
-## Pemeriksaan
-
-Mobile, dari `mobile/`:
+Untuk checkout baru, dari folder `backend/`:
 
 ```sh
+python3 scripts/setup_env.py
+docker compose up -d --build
+```
+
+Untuk deployment kelompok yang sudah aktif, direktori STB tetap `/www/apps/ghosting-backend`. Public tunnel dijalankan dengan `docker compose --profile public up -d tunnel` setelah `TUNNEL_TOKEN` diisi secara lokal. Origin rute API tunnel adalah `http://gateway:80` pada jaringan Docker. Frontend, Metro dan build mobile berjalan di laptop.
+
+## Pengujian dan status
+
+Pada pengujian 23 November 2026, health publik mengembalikan HTTP 200 dan aplikasi Android berhasil memuat katalog, login/logout, menghasilkan serta menyimpan itinerary, membuka kembali rencana, menyimpan favorit, dan mengirim testimoni. Favorit dan itinerary tetap tersedia setelah login ulang. Tanggal tidak valid serta waktu selesai sebelum mulai ditolak pada form.
+
+Contoh itinerary Wilayah Demo, 5 Desember 2026, 08:00–12:00, anggaran Rp50.000, mobil dan minat budaya menghasilkan 3 tempat, total tiket/aktivitas Rp28.000, selesai 11:51.
+
+Pemeriksaan otomatis mencakup 19 tes domain backend, 6 suite integrasi PocketBase, serta 10 tes Jest mobile. Enam suite integrasi juga lulus ketika dijalankan kelompok pada STB. Rincian dan batas buktinya ada pada [hasil uji backend](backend/docs/HASIL_UJI.md) dan [hasil uji mobile](mobile/docs/HASIL_UJI.md).
+
+```sh
+# Dari backend/
+npm test
+
+# Dari mobile/
 npm run typecheck
 npm run lint
 npm test
 ```
 
-Backend, dari `backend/`, menggunakan Node yang mendukung `node --test`:
+Dokumentasi PDF pengumpulan dan README.pdf backend disiapkan dari dokumen editable setelah peninjauan kelompok. Konfirmasi entri API Registry masih menunggu informasi kelas. Integrasi Education & Learning dan Health & Wellbeing belum aktif; kontrak mitra, APK release, serta video mengikuti tahap lanjutan.
 
-```sh
-npm test
-```
+## Konfigurasi
 
-Tes integrasi backend menggunakan PocketBase asli dan database sementara; petunjuk di `backend/tests/integration.py`. Laporan hasil terbaru ada pada `docs/Dokumentasi_Tugas_2_GHOSTING.docx` dan catatan uji masing-masing proyek.
-
-## Konfigurasi dan data lokal
-
-Commit `.env.example`, bukan `.env`. Dependency, database PocketBase, cache Expo, log dan hasil build tidak disertakan ke Git. API key server mitra dan token Cloudflare tidak ditaruh pada source mobile. URL API publik boleh berada di `.env.example`, namun Quick Tunnel dapat berubah.
+Commit hanya `.env.example`. Password, token Cloudflare, API key server, database, dependency dan cache tidak disertakan. URL publik API bukan rahasia. Header `X-API-Key` mitra digunakan pada server mitra; endpoint privat tetap memerlukan Bearer token pengguna.

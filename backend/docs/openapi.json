@@ -7,8 +7,12 @@
   },
   "servers": [
     {
+      "url": "https://stw.stei.site",
+      "description": "Gateway publik kelompok K02"
+    },
+    {
       "url": "http://127.0.0.1:8088",
-      "description": "Gateway STB lokal; ganti dengan HTTPS kelas setelah deployment"
+      "description": "Gateway lokal STB"
     }
   ],
   "components": {

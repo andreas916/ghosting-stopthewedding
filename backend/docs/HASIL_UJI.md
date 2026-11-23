@@ -17,13 +17,14 @@ PocketBase 0.40.5 Linux amd64: 6 kelompok uji lulus, 0 gagal. Database dibuat se
 5. Favorit idempoten, kepemilikan data, dan penghapusan oleh pemilik.
 6. Destinasi draf tidak tampil dan filter tanggal event.
 
-## Belum diverifikasi
+## Deployment dan pengujian STB kelompok
 
-Docker build, konfigurasi Nginx saat berjalan, resource STB ARM64, jaringan kelompok, Cloudflare Tunnel, HTTPS domain kelas, API dua mitra, dan aplikasi mobile. File Compose baru diperiksa strukturnya, belum dijalankan karena Docker tidak tersedia pada lingkungan pengembangan.
+Deployment di `/www/apps/ghosting-backend` berhasil dibangun dan dijalankan pada STB ARM64. Core berstatus healthy, gateway berjalan dan enam suite `tests/integration.py` lulus menggunakan binary PocketBase dari container serta database uji sementara.
 
-Status pengujian lokal tidak sama dengan bukti deployment atau penyelesaian pengumpulan Tugas 2. Tambahkan hasil uji STB dan URL yang benar-benar aktif setelah penerapan.
+Pada 23 November 2026, connector Docker k02-stopthewedding mencatat empat koneksi tunnel terdaftar. Health publik https://stw.stei.site/api/health menghasilkan HTTP/2 200, service GHOSTING, database ok dan status ok. Browser HP serta aplikasi Android kelompok juga berhasil mengakses layanan.
 
+Uji aplikasi melalui API publik membuktikan katalog, login/logout, generate/simpan/buka itinerary, favorit, testimoni dan ringkasan flag. Setelah login ulang, itinerary dan favorit tetap tersedia. Contoh generator menghasilkan tiga tempat, Rp28.000 dan selesai 11:51. Rincian interaksi perangkat ada pada `mobile/docs/HASIL_UJI.md` dari root repositori.
 
-## Pembaruan dari log kelompok pada STB
+## Batas verifikasi
 
-Kelompok menjalankan deployment di /www/apps/ghosting-backend. Core healthy dan gateway aktif; /api/health dan katalog mengembalikan 200. Generator contoh menghasilkan 3 destinasi, total Rp28.000, selesai 11:51. Enam suite tests/integration.py berhasil dijalankan kelompok pada STB. Screenshot HP menunjukkan aplikasi terbuka, tetapi alamat Quick Tunnel belum dapat ditemukan (UnknownHostException), sehingga koneksi API dari HP belum terbukti. Sesi SSH dan status tunnel akan dicek saat pengelola STB tersedia.
+Bukti Docker dan HTTPS di atas berasal dari log serta screenshot kelompok. Tidak ada klaim pengukuran penggunaan CPU/memori STB atau uji ketahanan jangka panjang; batas resource sudah dinyatakan dalam Compose. API dua mitra tetap not_connected. Uji UI browser dan APK belum selesai. Detail lokasi penyimpanan data dan akun fiktif tetap mengikuti konfigurasi proyek.

@@ -1,7 +1,7 @@
 import {createClient} from './clientCore';
 import type {AuthResponse, CulturalEvent, Destination, Favorite, Page, Plan, Preferences, Recommendation, SavedPlan, Testimony} from '../types';
 
-export const DEFAULT_API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://filme-roommate-measure-beautifully.trycloudflare.com/api';
+export const DEFAULT_API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://stw.stei.site/api';
 let baseUrl = DEFAULT_API_URL;
 export const getBaseUrl = () => baseUrl;
 export const setBaseUrl = (url: string) => {baseUrl = url;};
