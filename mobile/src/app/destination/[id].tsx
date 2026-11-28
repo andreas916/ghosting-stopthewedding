@@ -5,7 +5,7 @@ import {Ionicons} from '@expo/vector-icons';
 import {api} from '../../services/ApiService';
 import {useAsync} from '../../hooks/useAsync';
 import {useAuth,usePlanner} from '../../context/AppContext';
-import {Button,Empty,Header,Illustration,Input,Loading,Notice,Page,Pill,s} from '../../components/ui';
+import {Button,DestinationVisual,Empty,Header,Input,Loading,Notice,Page,Pill,s} from '../../components/ui';
 import {COLORS as C} from '../../theme/colors';
 import {errorText,FLAG_LABELS,friendlyDate,money} from '../../utils/format';
 
@@ -23,7 +23,7 @@ export default function DestinationScreen() {
   if(error||!data)return <Page><Header title="Detail tempat" back/><Empty title="Tempat belum tersedia" text={error||'Informasi tidak ditemukan.'} onRetry={refresh}/></Page>;
   const d=data.destination,summary=d.experience_summary;
   const canSchedule=!!(d.open_time&&d.close_time&&d.duration_minutes&&d.cost!==null);
-  return <Page><Header title="Kenali tempatnya" back/><Illustration category={d.categories[0]} large/><View style={[s.row,{flexWrap:'wrap'}]}>{d.categories.map(x=><Pill key={x} text={x}/>)}{d.hidden_gem?<Pill text="✦ Hidden gem" tone="green"/>:null}</View><View style={{gap:7}}><Text style={s.title}>{d.name}</Text><View style={s.row}><Ionicons name="location-outline" size={16} color={C.muted}/><Text style={s.muted}>{d.region}</Text></View></View>
+  return <Page><Header title="Kenali tempatnya" back/><DestinationVisual destination={d} large/><View style={[s.row,{flexWrap:'wrap'}]}>{d.categories.map(x=><Pill key={x} text={x}/>)}{d.hidden_gem?<Pill text="✦ Hidden gem" tone="green"/>:null}</View><View style={{gap:7}}><Text style={s.title}>{d.name}</Text><View style={s.row}><Ionicons name="location-outline" size={16} color={C.muted}/><Text style={s.muted}>{d.region}</Text></View></View>
     {d.cost!==null||(d.open_time&&d.close_time)||d.duration_minutes?<View style={[s.card,{flexDirection:'row',flexWrap:'wrap',gap:12,justifyContent:'space-between'}]}><View><Text style={s.small}>Biaya kunjungan</Text><Text style={[s.h3,{color:C.primary}]}>{money(d.cost)}</Text></View><View><Text style={s.small}>Jam kunjungan</Text><Text style={s.h3}>{d.open_time&&d.close_time?`${d.open_time}–${d.close_time}`:'Belum diketahui'}</Text></View><View><Text style={s.small}>Durasi</Text><Text style={s.h3}>{d.duration_minutes?`${d.duration_minutes} mnt`:'Belum diketahui'}</Text></View></View>:null}
     {d.is_demo?<Notice text="Data destinasi ini merupakan simulasi untuk pengujian, bukan informasi tempat wisata nyata."/>:null}
     <Text style={s.body}>{d.description}</Text>

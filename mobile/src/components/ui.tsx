@@ -1,11 +1,12 @@
 import React from 'react';
-import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View,type TextInputProps,type ViewStyle} from 'react-native';
+import {ActivityIndicator,Alert,Image,Linking,Pressable,ScrollView,StyleSheet,Text,TextInput,View,type TextInputProps,type ViewStyle} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
 import {COLORS as C,FONT as F} from '../theme/colors';
 import type {Destination,Plan} from '../types';
 import {money} from '../utils/format';
+import {destinationPhotos,type DestinationPhoto} from '../data/destinationPhotos';
 type IconName=React.ComponentProps<typeof Ionicons>['name'];
 export const s=StyleSheet.create({
   page:{flex:1,backgroundColor:C.background},content:{padding:22,paddingBottom:36,gap:18},row:{flexDirection:'row',alignItems:'center',gap:10},between:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
@@ -23,5 +24,38 @@ export function Loading({text='Sedang memuat…'}:{text?:string}) {return <View 
 export function Header({title,back=false,subtitle}:{title:string;back?:boolean;subtitle?:string}) {return <View style={[s.row,{paddingBottom:2}]}>{back?<Pressable accessibilityRole="button" accessibilityLabel="Kembali" onPress={()=>router.canGoBack()?router.back():router.replace('/')} style={{width:40,height:44,justifyContent:'center'}}><Ionicons name="arrow-back" size={23} color={C.ink}/></Pressable>:null}<View style={{flex:1}}><Text style={s.title}>{title}</Text>{subtitle?<Text style={[s.muted,{marginTop:5}]}>{subtitle}</Text>:null}</View></View>;}
 export function Pill({text,active=false,onPress,tone='purple'}:{text:string;active?:boolean;onPress?:()=>void;tone?:'purple'|'green'|'red'}) {const color=tone==='green'?C.green:tone==='red'?C.red:C.primary;return <Pressable disabled={!onPress} accessibilityRole={onPress?'button':undefined} accessibilityState={onPress?{selected:active}:undefined} onPress={onPress} style={{minHeight:onPress?42:29,paddingHorizontal:12,paddingVertical:7,borderRadius:30,backgroundColor:active?color:tone==='green'?C.greenSoft:tone==='red'?C.redSoft:C.card,borderWidth:1,borderColor:active?color:C.border,justifyContent:'center'}}><Text style={{fontFamily:active?F.bold:F.regular,fontSize:11,color:active?'#FFFFFF':color}}>{text}</Text></Pressable>;}
 export function Illustration({category='budaya',large=false}:{category?:string;large?:boolean}) {const bg=category==='alam'?C.greenSoft:category==='kuliner'?C.peach:category==='sejarah'?C.sand:C.primarySoft;const icon:IconName=category==='alam'?'leaf-outline':category==='kuliner'?'restaurant-outline':category==='sejarah'?'library-outline':'color-palette-outline';return <View style={{height:large?180:94,width:large?'100%':90,borderRadius:large?24:16,backgroundColor:bg,overflow:'hidden',alignItems:'center',justifyContent:'center'}}><View style={{position:'absolute',width:large?170:75,height:large?170:75,borderRadius:100,backgroundColor:'#FFFFFF70',right:large?30:-20,top:large?10:-22}}/><View style={{position:'absolute',width:large?100:55,height:large?100:55,borderRadius:100,borderWidth:1,borderColor:'#FFFFFF',left:large?65:-20,bottom:large?-35:-25}}/><Ionicons name={icon} size={large?72:35} color={category==='alam'?C.green:C.primary}/>{large?<Text style={{...s.small,position:'absolute',bottom:15,color:C.ink}}>Ilustrasi kategori wisata</Text>:null}</View>;}
-export function DestinationCard({destination:d,onPress,reason}:{destination:Destination;onPress:()=>void;reason?:string}) {return <Pressable accessibilityRole="button" accessibilityLabel={`Lihat ${d.name}`} onPress={onPress} style={({pressed})=>[s.card,{flexDirection:'row',gap:14,padding:12,opacity:pressed ? 0.7 : 1}]}><Illustration category={d.categories[0]}/><View style={{flex:1,gap:5,justifyContent:'center'}}><Text style={[s.small,{textTransform:'uppercase',letterSpacing:1,fontSize:9}]}>{d.categories.join(' · ')}</Text><Text style={s.h3}>{d.name}</Text><View style={s.between}><Text style={[s.link,{fontSize:12}]}>{money(d.cost)}</Text>{d.duration_minutes?<Text style={s.small}>{d.duration_minutes} menit</Text>:null}</View>{d.hidden_gem?<Text style={{...s.small,color:C.green}}>✦ Hidden gem terkurasi</Text>:null}{reason?<Text numberOfLines={1} style={s.small}>{reason}</Text>:null}</View></Pressable>;}
+export function DestinationVisual({destination,large=false}:{destination:Destination;large?:boolean}) {
+  const category=destination.categories[0];
+  const photo=destination.is_demo?undefined:destinationPhotos[destination.id];
+  if(!photo)return <Illustration category={category} large={large}/>;
+
+  return <DestinationImage key={destination.id} photo={photo} name={destination.name} category={category} large={large}/>;
+}
+
+function DestinationImage({photo,name,category,large}:{photo:DestinationPhoto;name:string;category?:string;large:boolean}) {
+  const [failed,setFailed]=React.useState(false);
+  const {image,source,credit,license}=photo;
+  if(failed)return <Illustration category={category} large={large}/>;
+
+  function openLink(url:string) {
+    void Linking.openURL(url).catch(()=>{
+      Alert.alert('Tautan belum terbuka','Coba buka sumber saat koneksi tersedia.');
+    });
+  }
+
+  return <View style={large?{gap:6}:undefined}>
+    <Image source={image}
+      accessible={large}
+      accessibilityLabel={large?`Foto ${name}`:undefined}
+      resizeMode={large?'contain':'cover'}
+      style={{height:large?220:94,width:large?'100%':90,borderRadius:large?24:16,backgroundColor:C.primarySoft}}
+      onError={()=>setFailed(true)}/>
+    {large?<Text style={s.small}>
+      <Text accessibilityRole="link" onPress={()=>openLink(source)} style={s.link}>{credit?`Foto: ${credit}`:'Sumber foto'}</Text>
+      {license?<> · <Text accessibilityRole="link" onPress={()=>openLink(license.url)} style={s.link}>{license.label}</Text> · Diperkecil</>:null}
+    </Text>:null}
+  </View>;
+}
+
+export function DestinationCard({destination:d,onPress,reason}:{destination:Destination;onPress:()=>void;reason?:string}) {return <Pressable accessibilityRole="button" accessibilityLabel={`Lihat ${d.name}`} onPress={onPress} style={({pressed})=>[s.card,{flexDirection:'row',gap:14,padding:12,opacity:pressed ? 0.7 : 1}]}><DestinationVisual destination={d}/><View style={{flex:1,gap:5,justifyContent:'center'}}><Text style={[s.small,{textTransform:'uppercase',letterSpacing:1,fontSize:9}]}>{d.categories.join(' · ')}</Text><Text style={s.h3}>{d.name}</Text><View style={s.between}><Text style={[s.link,{fontSize:12}]}>{money(d.cost)}</Text>{d.duration_minutes?<Text style={s.small}>{d.duration_minutes} menit</Text>:null}</View>{d.hidden_gem?<Text style={{...s.small,color:C.green}}>✦ Hidden gem terkurasi</Text>:null}{reason?<Text numberOfLines={1} style={s.small}>{reason}</Text>:null}</View></Pressable>;}
 export function PlanTimeline({plan}:{plan:Plan}) {return <View style={{gap:18}}><View style={[s.card,{backgroundColor:C.primarySoft,borderColor:C.primarySoft}]}><Text style={s.small}>RINGKASAN PERJALANAN</Text><View style={s.between}><View><Text style={s.h2}>{plan.agenda.length} tempat</Text><Text style={s.muted}>Selesai {plan.estimated_finish_time}</Text></View><Text style={[s.h2,{color:C.primary}]}>{money(plan.total_known_cost)}</Text></View><Text style={s.small}>Tiket dan aktivitas yang tercatat</Text></View>{plan.agenda.map((a,index)=><View key={`${a.destination_id}-${index}`} style={{flexDirection:'row',gap:13}}><View style={{width:50,alignItems:'center',gap:8}}><Text style={s.h3}>{a.start_time}</Text><View style={{height:28,width:28,borderRadius:14,backgroundColor:C.primary,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:F.bold,color:'white',fontSize:11}}>{index+1}</Text></View>{index<plan.agenda.length-1?<View style={{width:1,flex:1,minHeight:45,backgroundColor:C.border}}/>:null}</View><View style={[s.card,{flex:1,padding:15}]}><Text style={s.h3}>{a.destination_name}</Text>{a.event_name?<Text style={s.body}>{a.event_name}</Text>:null}<Text style={s.muted}>{a.start_time}–{a.end_time} · {money(a.cost)}</Text><View style={s.row}><Ionicons name="walk-outline" size={15} color={C.muted}/><Text style={s.small}>Perpindahan {a.travel_minutes} menit{a.waiting_minutes?` · Tunggu ${a.waiting_minutes} menit`:''}</Text></View></View></View>)}{plan.unscheduled.length?<Notice tone="error" text={plan.unscheduled.map(x=>x.reason).join('\n')}/>:null}{plan.warnings.map((w,i)=><Text key={i} style={s.small}>• {w}</Text>)}</View>;}
