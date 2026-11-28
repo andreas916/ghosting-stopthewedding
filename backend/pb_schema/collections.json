@@ -262,7 +262,7 @@
       {
         "name": "duration_minutes",
         "type": "number",
-        "required": true,
+        "required": false,
         "min": 1,
         "max": 1440,
         "onlyInt": true
@@ -270,13 +270,13 @@
       {
         "name": "open_time",
         "type": "text",
-        "required": true,
+        "required": false,
         "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
       },
       {
         "name": "close_time",
         "type": "text",
-        "required": true,
+        "required": false,
         "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
       },
       {
@@ -345,6 +345,11 @@
       {
         "name": "is_demo",
         "type": "bool"
+      },
+      {
+        "name": "timezone",
+        "type": "text",
+        "max": 40
       }
     ],
     "indexes": []

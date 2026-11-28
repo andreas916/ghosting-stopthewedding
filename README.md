@@ -70,6 +70,16 @@ npm test
 
 Dokumentasi PDF pengumpulan dan README.pdf backend disiapkan dari dokumen editable setelah peninjauan kelompok. Konfirmasi entri API Registry masih menunggu informasi kelas. Integrasi Education & Learning dan Health & Wellbeing belum aktif; kontrak mitra, APK release, serta video mengikuti tahap lanjutan.
 
+## Katalog budaya Tugas 3
+
+Migrasi PocketBase menambahkan 50 destinasi nyata dari 10 kota, dengan 40 pilihan kurasi hidden gem dan cerita budaya pada setiap detail. Data kunjungan yang belum terverifikasi dikirim sebagai `null` dan destinasi tersebut belum bisa dipakai untuk itinerary. Data simulasi tersedia untuk pengujian itinerary.
+
+- `GET /api/ghosting/destinations?dataset=real&perPage=100` mengembalikan katalog nyata.
+- `GET /api/ghosting/destinations/{id}` menyediakan cerita melalui kolom `story`.
+- `GET /api/ghosting/events?dataset=real` mengembalikan event nyata yang tersedia.
+
+Lihat [kontrak API](backend/docs/API_CONTRACT.md) untuk filter dan status data. Layanan integrasi PACE dan BatasKu mengikuti kontrak yang disepakati bersama kedua kelompok.
+
 ## Konfigurasi
 
 Commit hanya `.env.example`. Password, token Cloudflare, API key server, database, dependency dan cache tidak disertakan. URL publik API bukan rahasia. Header `X-API-Key` mitra digunakan pada server mitra; endpoint privat tetap memerlukan Bearer token pengguna.

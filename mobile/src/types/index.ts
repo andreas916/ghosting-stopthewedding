@@ -1,6 +1,7 @@
 export type Destination = {
   id: string; name: string; region: string; description: string; categories: string[];
-  cost: number | null; duration_minutes: number; open_time: string; close_time: string;
+  cost: number | null; duration_minutes: number | null; open_time: string | null; close_time: string | null;
+  schedule_available?: boolean; timezone?: string | null;
   hidden_gem: boolean; curation_reason: string; story: string; etiquette: string;
   access_notes: string; information_updated_at: string; source: string; is_demo: boolean;
   experience_summary?: ExperienceSummary;

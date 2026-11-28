@@ -358,6 +358,20 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "dataset",
+            "in": "query",
+            "description": "Pilih katalog nyata, data simulasi, atau semua data terbit.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "real",
+                "demo",
+                "all"
+              ],
+              "default": "all"
+            }
           }
         ]
       }
@@ -401,7 +415,8 @@
               "type": "string"
             }
           }
-        ]
+        ],
+        "description": "Memuat description dan story. Informasi operasional yang belum tersedia bernilai null. schedule_available menunjukkan ketersediaan jam buka, jam tutup, dan durasi."
       }
     },
     "/api/ghosting/events": {
@@ -466,6 +481,20 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "dataset",
+            "in": "query",
+            "description": "Pilih katalog nyata, data simulasi, atau semua data terbit.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "real",
+                "demo",
+                "all"
+              ],
+              "default": "all"
             }
           }
         ]

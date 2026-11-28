@@ -3,7 +3,21 @@ function text(r, k) { return r.getString(k); }
 function json(r, k, fallback) { try { return JSON.parse(toString(r.get(k))); } catch (_) { return fallback; } }
 function rows(app, collection, filter, params) { return app.findRecordsByFilter(collection, filter || "", "id", 10000, 0, params || {}); }
 function dest(r) {
-  return { id: r.id, name: text(r,"name"), region: text(r,"region"), description: text(r,"description"), categories: json(r,"categories",[]), cost: r.getBool("cost_known") ? r.getInt("cost") : null, duration_minutes: r.getInt("duration_minutes"), open_time: text(r,"open_time"), close_time: text(r,"close_time"), closed_dates: json(r,"closed_dates",[]), latitude: r.getFloat("latitude"), longitude: r.getFloat("longitude"), access_notes: text(r,"access_notes"), story: text(r,"story"), etiquette: text(r,"etiquette"), hidden_gem: r.getBool("hidden_gem"), curation_reason: text(r,"curation_reason"), source: text(r,"source"), information_updated_at: text(r,"information_updated_at"), status: text(r,"status"), is_demo: r.getBool("is_demo") };
+  var duration = r.getInt("duration_minutes") || null;
+  var open = text(r,"open_time") || null, close = text(r,"close_time") || null;
+  var latitude = r.getFloat("latitude"), longitude = r.getFloat("longitude");
+  var hasCoordinates = latitude !== 0 || longitude !== 0;
+  return {
+    id: r.id, name: text(r,"name"), region: text(r,"region"), timezone: text(r,"timezone") || null,
+    description: text(r,"description"), categories: json(r,"categories",[]),
+    cost: r.getBool("cost_known") ? r.getInt("cost") : null,
+    duration_minutes: duration, open_time: open, close_time: close,
+    schedule_available: !!(duration && open && close), closed_dates: json(r,"closed_dates",[]),
+    latitude: hasCoordinates ? latitude : null, longitude: hasCoordinates ? longitude : null,
+    access_notes: text(r,"access_notes"), story: text(r,"story"), etiquette: text(r,"etiquette"),
+    hidden_gem: r.getBool("hidden_gem"), curation_reason: text(r,"curation_reason"), source: text(r,"source"),
+    information_updated_at: text(r,"information_updated_at"), status: text(r,"status"), is_demo: r.getBool("is_demo")
+  };
 }
 function event(r) { return { id:r.id, name:text(r,"name"), destination_id:text(r,"destination"), date:text(r,"event_date"), start_time:text(r,"start_time"), end_time:text(r,"end_time"), cost:r.getBool("cost_known") ? r.getInt("cost") : null, description:text(r,"description"), source:text(r,"source"), information_updated_at:text(r,"information_updated_at"), status:text(r,"status"), is_demo:r.getBool("is_demo") }; }
 function review(r, own) {
@@ -24,6 +38,13 @@ function page(items,q) {
   var p=Number(q.page||1), n=Number(q.perPage||20);
   if(!Number.isInteger(p)||p<1||!Number.isInteger(n)||n<1||n>100)throw new BadRequestError("page atau perPage tidak valid");
   return {items:items.slice((p-1)*n,p*n),page:p,perPage:n,totalItems:items.length,totalPages:Math.ceil(items.length/n)};
+}
+function publicCatalogue(app, collection, query) {
+  var filter = 'status = "published"';
+  if (query.dataset === "real") filter += " && is_demo = false";
+  else if (query.dataset === "demo") filter += " && is_demo = true";
+  else if (query.dataset && query.dataset !== "all") throw new BadRequestError("dataset harus real, demo, atau all");
+  return rows(app, collection, filter);
 }
 function plan(e,body) {
   var app=e.app;
@@ -46,7 +67,7 @@ function handle(e, action) {
   key(e);
   if(action==="health") {app.findCollectionByNameOrId("destinations");return e.json(200,{service:"GHOSTING",group:"STOPTHEWEDDING",status:"ok",version:"0.1.0",database:"ok",integrations:{education:"not_connected",health:"not_connected"}});}
   if(action==="destinations") {
-    var list=rows(app,"destinations",'status = "published"').map(dest).filter(function(d){return (!q.region||d.region.toLowerCase()===q.region.toLowerCase())&&(!q.q||(d.name+" "+d.description).toLowerCase().indexOf(q.q.toLowerCase())>=0)&&(!q.category||d.categories.indexOf(q.category)>=0)&&(!q.hidden_gem||d.hidden_gem===(q.hidden_gem==="true"));});
+    var list=publicCatalogue(app,"destinations",q).map(dest).filter(function(d){return (!q.region||d.region.toLowerCase()===q.region.toLowerCase())&&(!q.q||(d.name+" "+d.description+" "+d.story).toLowerCase().indexOf(q.q.toLowerCase())>=0)&&(!q.category||d.categories.indexOf(q.category)>=0)&&(!q.hidden_gem||d.hidden_gem===(q.hidden_gem==="true"));});
     if(q.hidden_gem&&["true","false"].indexOf(q.hidden_gem)<0)throw new BadRequestError("hidden_gem harus true atau false");
     return e.json(200,page(list,q));
   }
@@ -54,7 +75,7 @@ function handle(e, action) {
   if(action==="events") {
     if(q.date){try{domain().date(q.date);}catch(err){throw new BadRequestError(String(err.message));}}
     var today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
-    var ev=rows(app,"events",'status = "published"').map(event).filter(function(x){if(q.date?x.date!==q.date:x.date<today)return false;try{var d=dest(published(app,x.destination_id));return !q.region||d.region.toLowerCase()===q.region.toLowerCase();}catch(_){return false;}});
+    var ev=publicCatalogue(app,"events",q).map(event).filter(function(x){if(q.date?x.date!==q.date:x.date<today)return false;try{var d=dest(published(app,x.destination_id));return !q.region||d.region.toLowerCase()===q.region.toLowerCase();}catch(_){return false;}});
     return e.json(200,page(ev,q));
   }
   if(action==="flags")return e.json(200,{green_flags:domain().GREEN,red_flags:domain().RED});

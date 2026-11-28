@@ -13,7 +13,7 @@ export const api = {
   destinations: () => request<Page<Destination>>('/ghosting/destinations?perPage=100'),
   destination: (id: string) => request<Destination>(`/ghosting/destinations/${encodeURIComponent(id)}`),
   recommendations: (interests: string[]) => request<{items:Recommendation[]}>('/ghosting/recommendations',{method:'POST',body:{interests}}),
-  events: (date?: string) => request<Page<CulturalEvent>>(`/ghosting/events?perPage=100${date?`&date=${encodeURIComponent(date)}`:''}`),
+  events: (date?: string, dataset?: 'real' | 'demo') => request<Page<CulturalEvent>>(`/ghosting/events?perPage=100${date?`&date=${encodeURIComponent(date)}`:''}${dataset?`&dataset=${dataset}`:''}`),
   login: (email: string,password: string) => request<AuthResponse>('/auth/auth-with-password',{method:'POST',body:{identity:email.trim(),password}}),
   register: (name: string,email: string,password: string) => request('/auth/records',{method:'POST',body:{name:name.trim(),email:email.trim(),password,passwordConfirm:password}}),
   refresh: (token: string) => request<AuthResponse>('/auth/auth-refresh',{method:'POST',token}),

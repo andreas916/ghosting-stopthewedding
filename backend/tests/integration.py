@@ -20,9 +20,9 @@ class API(unittest.TestCase):
         self.assertEqual(status,expected,(method,path,data));return data
     def test_01_catalog_and_auth(self):
         self.check('GET','/api/ghosting/health')
-        ds=self.check('GET','/api/ghosting/destinations');self.assertEqual(ds['totalItems'],10)
-        regular=self.check('GET','/api/ghosting/destinations?hidden_gem=false');self.assertEqual(regular['totalItems'],7)
-        curated=self.check('GET','/api/ghosting/destinations?hidden_gem=true');self.assertEqual(curated['totalItems'],3)
+        ds=self.check('GET','/api/ghosting/destinations?dataset=demo');self.assertEqual(ds['totalItems'],10)
+        regular=self.check('GET','/api/ghosting/destinations?dataset=demo&hidden_gem=false');self.assertEqual(regular['totalItems'],7)
+        curated=self.check('GET','/api/ghosting/destinations?dataset=demo&hidden_gem=true');self.assertEqual(curated['totalItems'],3)
         self.check('GET','/api/ghosting/destinations?page=-1',400)
         self.check('GET','/api/ghosting/destinations',key=self.key)
         self.check('GET','/api/ghosting/destinations',401,key='wrong-key')
@@ -81,6 +81,37 @@ class API(unittest.TestCase):
         self.check('PATCH','/api/collections/destinations/records/'+record['id'],body={'status':'published'},token=self.admin)
         ev=self.check('GET','/api/ghosting/events?date=2026-12-05');self.assertEqual(ev['totalItems'],1)
         self.check('GET','/api/ghosting/events?date=2026-02-30',400)
+
+    def test_07_real_catalogue_and_itinerary_boundary(self):
+        base = '/api/ghosting/destinations'
+        real = self.check('GET', base + '?dataset=real&perPage=100')
+        self.assertEqual(real['totalItems'], 50)
+        self.assertEqual(len({d['region'] for d in real['items']}), 10)
+        self.assertEqual(sum(d['hidden_gem'] for d in real['items']), 40)
+        self.assertTrue(all(d['story'].count('\n\n') == 1 and not d['is_demo'] for d in real['items']))
+        bandung = self.check('GET', base + '?dataset=real&region=Bandung')
+        self.assertEqual(bandung['totalItems'], 5)
+        self.assertEqual(self.check('GET', base + '?dataset=real&region=Bandung&hidden_gem=true')['totalItems'], 4)
+        self.check('GET', base + '?dataset=unknown', 400)
+        puro_id = 'gstdest00000044'
+        story_search = self.check('GET', base + '?dataset=real&q=Kumenyar')
+        self.assertEqual([d['id'] for d in story_search['items']], [puro_id])
+        detail = self.check('GET', base + '/' + puro_id)
+        self.assertIn('Kyai Roro Kumenyar', detail['story'])
+        self.assertEqual(detail['timezone'], 'Asia/Jakarta')
+        self.assertFalse(detail['schedule_available'])
+        for key in ('cost', 'open_time', 'close_time', 'duration_minutes', 'latitude', 'longitude'):
+            self.assertIsNone(detail[key], key)
+        discover = self.check('POST', '/api/ghosting/recommendations', body={'region':'Yogyakarta'})
+        self.assertEqual(discover['totalItems'], 5)
+        constrained = self.check('POST', '/api/ghosting/recommendations', body={'region':'Yogyakarta','budget':50000})
+        self.assertEqual(constrained['totalItems'], 0)
+        plan = self.check('POST', '/api/ghosting/itineraries/generate', body={
+            **self.prefs, 'region':'Yogyakarta', 'start_location_id':puro_id, 'must_visit_ids':[puro_id],
+        })
+        self.assertEqual(plan['agenda'], [])
+        self.assertIn('belum tersedia', plan['unscheduled'][0]['reason'])
+        self.assertEqual(self.check('GET','/api/ghosting/events?date=2026-12-05&dataset=real')['totalItems'],0)
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--pocketbase',required=True);args=parser.parse_args()

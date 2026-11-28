@@ -23,7 +23,10 @@ function recommend(destinations, prefs) {
   var region = String(prefs.region || "").toLowerCase();
   var interests = strings(prefs.interests || [], 10, "Minat");
   var budget = prefs.budget === undefined ? null : integer(prefs.budget, 0, 100000000, "Anggaran");
-  return destinations.filter(function(d) { return d.status === "published" && (!region || d.region.toLowerCase() === region) && d.cost !== null && (budget === null || d.cost <= budget); }).map(function(d) {
+  return destinations.filter(function(d) {
+    return d.status === "published" && (!region || d.region.toLowerCase() === region) &&
+      (budget === null || (Number.isInteger(d.cost) && d.cost <= budget));
+  }).map(function(d) {
     var matched = interests.filter(function(x) { return d.categories.indexOf(x) >= 0; });
     var reasons = [];
     if (matched.length) reasons.push("Sesuai minat " + matched.join(", "));
@@ -32,7 +35,11 @@ function recommend(destinations, prefs) {
     if (!reasons.length) reasons.push("Kandidat wisata pada wilayah pilihan");
     // Flags are context, not an automatic blacklist or safety score.
     return { destination: d, score: matched.length * 10 + (d.hidden_gem ? 1 : 0), reasons: reasons };
-  }).sort(function(a, b) { return b.score - a.score || a.destination.cost - b.destination.cost || a.destination.id.localeCompare(b.destination.id); });
+  }).sort(function(a, b) {
+    var costA = a.destination.cost === null ? Infinity : a.destination.cost;
+    var costB = b.destination.cost === null ? Infinity : b.destination.cost;
+    return b.score - a.score || costA - costB || a.destination.id.localeCompare(b.destination.id);
+  });
 }
 function review(body, today) {
   if (typeof body.text !== "string" || body.text.trim().length < 10 || body.text.length > 3000) fail("Testimoni harus 10 sampai 3000 karakter");
@@ -77,6 +84,9 @@ function itinerary(destinations, events, travel, body) {
   }
   function attempt(d, event) {
     if (used[d.id]) return { ok: false, reason: "Destinasi sudah masuk agenda" };
+    if (!d.open_time || !d.close_time || !Number.isInteger(d.duration_minutes) || d.duration_minutes < 1) {
+      return { ok: false, reason: "Jam atau durasi kunjungan belum tersedia" };
+    }
     if (d.closed_dates.indexOf(visitDate) >= 0) return { ok: false, reason: "Destinasi tutup pada tanggal pilihan" };
     if (d.cost === null || (event && event.cost === null)) return { ok: false, reason: "Biaya aktivitas belum diketahui" };
     var hop = leg(from, d.id);

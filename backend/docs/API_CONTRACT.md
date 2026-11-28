@@ -30,6 +30,12 @@ Base URL publik: https://stw.stei.site/api. Health: https://stw.stei.site/api/he
 
 Endpoint akun: POST /api/auth/records untuk registrasi, POST /api/auth/auth-with-password untuk login, POST /api/auth/auth-refresh untuk pembaruan token.
 
+Katalog Tugas 3 berisi 50 destinasi nyata beserta narasi budaya. Gunakan `GET /api/ghosting/destinations?dataset=real&perPage=100` untuk seluruh katalog, lalu `GET /api/ghosting/destinations/{id}` untuk detail. PACE dapat membaca `story` dan menyimpan hubungan ke kuis lewat `id`. BatasKu dapat menggunakan `region` sebagai konteks kota dan mencocokkan makanan melalui kontrak mitranya.
+
+Filter `dataset` didukung pada daftar destinasi dan event. Nilai `real` memilih data nyata, `demo` memilih simulasi, dan `all` (default) mengambil keduanya. Filter pencarian `q` pada destinasi mencakup nama, deskripsi, dan cerita. Periksa ketersediaan event nyata melalui `GET /api/ghosting/events?dataset=real`.
+
+Detail menyertakan `timezone` dan `schedule_available` untuk menyatakan ketersediaan jam dan durasi. Harga, jam, durasi, koordinat, dan zona waktu yang tidak tercatat dikembalikan sebagai `null`. Destinasi yang belum memiliki jadwal lengkap tetap bisa ditemukan dalam Jelajah dan dibaca mitra. Generator itinerary juga memerlukan harga dan waktu perpindahan sesuai moda.
+
 Daftar memakai items, page, perPage, totalItems, dan totalPages. Batas perPage 1–100. Status umum 400 untuk input tidak valid, 401 untuk autentikasi, 403 untuk kewenangan, 404 untuk data tidak tersedia atau bukan milik pengguna, 429 untuk rate limit gateway.
 
 Simpan atau ubah itinerary mengirim title dan preferences; agenda dihitung ulang di server. Generate tidak menyimpan data akun. Rencana dengan pilihan wajib yang tidak muat diberi status partial dan unscheduled.
