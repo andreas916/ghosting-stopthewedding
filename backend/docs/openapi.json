@@ -3,9 +3,13 @@
   "info": {
     "title": "GHOSTING API",
     "version": "0.1.0",
-    "description": "STOPTHEWEDDING. Seluruh data bawaan sintetis. Dua integrasi mitra belum terhubung."
+    "description": "API STOPTHEWEDDING untuk katalog destinasi dan acara, rekomendasi, itinerary, serta testimoni. Katalog berisi data nyata dan simulasi. Untuk katalog nyata, gunakan dataset=real."
   },
   "servers": [
+    {
+      "url": "/",
+      "description": "Gateway yang membuka Swagger UI ini"
+    },
     {
       "url": "https://stw.stei.site",
       "description": "Gateway publik kelompok K02"
@@ -13,6 +17,26 @@
     {
       "url": "http://127.0.0.1:8088",
       "description": "Gateway lokal STB"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Operasional"
+    },
+    {
+      "name": "Katalog"
+    },
+    {
+      "name": "Itinerary"
+    },
+    {
+      "name": "Testimoni"
+    },
+    {
+      "name": "Favorit"
+    },
+    {
+      "name": "Akun"
     }
   ],
   "components": {
@@ -251,6 +275,9 @@
   "paths": {
     "/api/ghosting/health": {
       "get": {
+        "tags": [
+          "Operasional"
+        ],
         "summary": "Status database dan layanan",
         "operationId": "health",
         "security": [
@@ -261,7 +288,22 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil; JSON sesuai fungsi endpoint",
+            "content": {
+              "application/json": {
+                "example": {
+                  "service": "GHOSTING",
+                  "group": "STOPTHEWEDDING",
+                  "status": "ok",
+                  "version": "0.1.0",
+                  "database": "ok",
+                  "integrations": {
+                    "education": "not_connected",
+                    "health": "not_connected"
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
@@ -283,6 +325,9 @@
     },
     "/api/ghosting/destinations": {
       "get": {
+        "tags": [
+          "Katalog"
+        ],
         "summary": "Daftar destinasi terbit",
         "operationId": "destinations",
         "security": [
@@ -373,11 +418,15 @@
               "default": "all"
             }
           }
-        ]
+        ],
+        "description": "Gunakan dataset=real dan perPage=100 untuk mengambil katalog destinasi nyata. Gunakan id dari hasil tersebut untuk meminta detail destinasi."
       }
     },
     "/api/ghosting/destinations/{id}": {
       "get": {
+        "tags": [
+          "Katalog"
+        ],
         "summary": "Detail budaya dan ringkasan pengalaman",
         "operationId": "destination",
         "security": [
@@ -421,6 +470,9 @@
     },
     "/api/ghosting/events": {
       "get": {
+        "tags": [
+          "Katalog"
+        ],
         "summary": "Informasi event aktif",
         "operationId": "events",
         "security": [
@@ -502,6 +554,9 @@
     },
     "/api/ghosting/flag-categories": {
       "get": {
+        "tags": [
+          "Testimoni"
+        ],
         "summary": "Kategori green flag dan red flag",
         "operationId": "flags",
         "security": [
@@ -534,6 +589,9 @@
     },
     "/api/ghosting/recommendations": {
       "post": {
+        "tags": [
+          "Katalog"
+        ],
         "summary": "Rekomendasi dengan alasan",
         "operationId": "recommendations",
         "security": [
@@ -583,6 +641,9 @@
     },
     "/api/ghosting/itineraries/generate": {
       "post": {
+        "tags": [
+          "Itinerary"
+        ],
         "summary": "Generate itinerary satu hari",
         "operationId": "generate",
         "security": [
@@ -639,6 +700,9 @@
     },
     "/api/ghosting/itineraries": {
       "get": {
+        "tags": [
+          "Itinerary"
+        ],
         "summary": "Itinerary milik pengguna",
         "operationId": "listPlans",
         "security": [
@@ -689,6 +753,9 @@
         ]
       },
       "post": {
+        "tags": [
+          "Itinerary"
+        ],
         "summary": "Simpan itinerary dengan perhitungan server",
         "operationId": "savePlan",
         "security": [
@@ -750,6 +817,9 @@
     },
     "/api/ghosting/itineraries/{id}": {
       "get": {
+        "tags": [
+          "Itinerary"
+        ],
         "summary": "Baca itinerary milik sendiri",
         "operationId": "getPlan",
         "security": [
@@ -789,6 +859,9 @@
         ]
       },
       "put": {
+        "tags": [
+          "Itinerary"
+        ],
         "summary": "Hitung ulang dan ubah itinerary",
         "operationId": "updatePlan",
         "security": [
@@ -855,6 +928,9 @@
         }
       },
       "delete": {
+        "tags": [
+          "Itinerary"
+        ],
         "summary": "Hapus itinerary milik sendiri",
         "operationId": "deletePlan",
         "security": [
@@ -899,6 +975,9 @@
     },
     "/api/ghosting/destinations/{id}/reviews": {
       "get": {
+        "tags": [
+          "Testimoni"
+        ],
         "summary": "Testimoni terbit pada destinasi",
         "operationId": "reviews",
         "security": [
@@ -960,6 +1039,9 @@
     },
     "/api/ghosting/destinations/{id}/review": {
       "put": {
+        "tags": [
+          "Testimoni"
+        ],
         "summary": "Buat atau perbarui satu testimoni milik sendiri",
         "operationId": "upsertReview",
         "security": [
@@ -1020,6 +1102,9 @@
         }
       },
       "delete": {
+        "tags": [
+          "Testimoni"
+        ],
         "summary": "Hapus testimoni milik sendiri",
         "operationId": "deleteReview",
         "security": [
@@ -1064,6 +1149,9 @@
     },
     "/api/ghosting/me/reviews": {
       "get": {
+        "tags": [
+          "Testimoni"
+        ],
         "summary": "Testimoni milik sendiri termasuk draf atau tersembunyi",
         "operationId": "myReviews",
         "security": [
@@ -1116,6 +1204,9 @@
     },
     "/api/ghosting/reviews/{id}/reports": {
       "post": {
+        "tags": [
+          "Testimoni"
+        ],
         "summary": "Laporkan testimoni terbit",
         "operationId": "report",
         "security": [
@@ -1183,6 +1274,9 @@
     },
     "/api/ghosting/favorites": {
       "get": {
+        "tags": [
+          "Favorit"
+        ],
         "summary": "Daftar tempat tersimpan milik sendiri",
         "operationId": "listFavorites",
         "security": [
@@ -1235,6 +1329,9 @@
     },
     "/api/ghosting/favorites/{id}": {
       "put": {
+        "tags": [
+          "Favorit"
+        ],
         "summary": "Simpan destinasi sebagai favorit secara idempoten",
         "operationId": "addFavorite",
         "security": [
@@ -1277,6 +1374,9 @@
         ]
       },
       "delete": {
+        "tags": [
+          "Favorit"
+        ],
         "summary": "Hapus destinasi favorit milik sendiri",
         "operationId": "deleteFavorite",
         "security": [
@@ -1321,6 +1421,9 @@
     },
     "/api/ghosting/admin/reviews/{id}/moderation": {
       "post": {
+        "tags": [
+          "Testimoni"
+        ],
         "summary": "Moderasi testimoni oleh admin superuser",
         "operationId": "moderate",
         "security": [
@@ -1388,6 +1491,9 @@
     },
     "/api/auth/records": {
       "post": {
+        "tags": [
+          "Akun"
+        ],
         "summary": "Registrasi akun uji",
         "requestBody": {
           "required": true,
@@ -1406,11 +1512,15 @@
           "400": {
             "description": "Kredensial atau input tidak valid"
           }
-        }
+        },
+        "operationId": "registerAccount"
       }
     },
     "/api/auth/auth-with-password": {
       "post": {
+        "tags": [
+          "Akun"
+        ],
         "summary": "Login akun uji",
         "requestBody": {
           "required": true,
@@ -1429,11 +1539,15 @@
           "400": {
             "description": "Kredensial atau input tidak valid"
           }
-        }
+        },
+        "operationId": "loginAccount"
       }
     },
     "/api/auth/auth-refresh": {
       "post": {
+        "tags": [
+          "Akun"
+        ],
         "summary": "Perbarui token akun pengguna",
         "security": [
           {
@@ -1447,17 +1561,37 @@
           "401": {
             "description": "Token tidak valid"
           }
-        }
+        },
+        "operationId": "refreshSession"
       }
     },
     "/api/health": {
       "get": {
+        "tags": [
+          "Operasional"
+        ],
         "summary": "Alias status core melalui gateway",
         "responses": {
           "200": {
-            "description": "Core dan database tersedia"
+            "description": "Core dan database tersedia",
+            "content": {
+              "application/json": {
+                "example": {
+                  "service": "GHOSTING",
+                  "group": "STOPTHEWEDDING",
+                  "status": "ok",
+                  "version": "0.1.0",
+                  "database": "ok",
+                  "integrations": {
+                    "education": "not_connected",
+                    "health": "not_connected"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "gatewayHealth"
       }
     }
   }

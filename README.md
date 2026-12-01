@@ -10,6 +10,7 @@ GHOSTING membantu pengguna menemukan destinasi dan acara budaya, menyusun itiner
 | --- | --- |
 | https://stw.stei.site/api | Base URL API |
 | https://stw.stei.site/api/health | Status layanan dan database |
+| https://stw.stei.site/api/docs/ | Dokumentasi interaktif Swagger UI |
 | https://stw.stei.site/api/ghosting/destinations | Katalog destinasi |
 
 Layanan berjalan pada STB melalui PocketBase, Nginx dan Cloudflare Tunnel dalam Docker. Seluruh destinasi, acara dan estimasi perpindahan bawaan merupakan **data sintetis untuk demonstrasi**.

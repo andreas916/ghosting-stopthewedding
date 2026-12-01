@@ -109,6 +109,8 @@ Kedua key dapat diganti di .env dan diaktifkan dengan docker compose up -d. Kred
 
 ## Menjalankan contoh request
 
+Setelah gateway diperbarui, buka [Swagger UI](https://stw.stei.site/api/docs/) dan pilih **Operasional → GET /api/health → Try it out → Execute** untuk menguji koneksi tanpa akun. Halaman memuat [spesifikasi OpenAPI](https://stw.stei.site/api/openapi.json) dari gateway yang sama dan aset Swagger UI dari jsDelivr.
+
 Import postman/GHOSTING.postman_collection.json ke Postman. Base URL publik bawaan adalah https://stw.stei.site/api. Untuk pengujian langsung pada STB, gunakan http://127.0.0.1:8088/api. Isi testEmail dan testPassword akun uji, lalu jalankan registrasi jika akun belum ada, login, dan endpoint berikutnya. Akun demo kelompok yang telah diuji adalah demo.stw@example.test; password disampaikan pengelola secara terpisah. Token dicatat hanya pada environment Postman lokal; jangan commit environment yang berisi token.
 
 Alternatif: gunakan api.http dengan extension REST Client di VS Code. Kontrak rinci tersedia di docs/openapi.json dan docs/API_CONTRACT.md.
