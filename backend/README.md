@@ -10,7 +10,7 @@ GHOSTING menyediakan informasi wisata dan budaya, rekomendasi, penyusunan itiner
 - Sudah diuji pada PocketBase asli versi 0.40.5 untuk Linux amd64: 19 pengujian aturan domain dan 6 kelompok pengujian API integrasi, seluruhnya lulus. Lihat docs/HASIL_UJI.md.
 - Pembaruan 23 November 2026: core, gateway dan tunnel Docker berjalan pada STB ARM64. Enam suite integrasi backend lulus pada STB. Domain kelas https://stw.stei.site/api telah diuji melalui health HTTP 200 dan aplikasi Android: katalog, login/logout, itinerary tersimpan, favorit serta testimoni berhasil. Konfirmasi API Registry masih menunggu informasi kelas.
 - Dua mitra sudah ditentukan temanya: Education & Learning dan Health & Wellbeing. Koneksi ke API mereka belum diimplementasikan karena kontrak belum tersedia. Kolom integrations pada health endpoint menyatakan not_connected.
-- Seluruh 10 destinasi, satu event, dan matriks waktu perpindahan bawaan adalah DATA SINTETIS. Label is_demo menandainya. Data ini untuk pengujian, bukan informasi wisata nyata atau bukti event berlangsung.
+- Katalog Tugas 3 memuat 50 destinasi nyata. Sepuluh destinasi demo, agenda demo, dan matriks waktu perpindahan demo digunakan untuk pengujian. Data katalog simulasi ditandai dengan `is_demo`.
 
 ## Langkah pertama di STB
 
@@ -110,6 +110,12 @@ Kedua key dapat diganti di .env dan diaktifkan dengan docker compose up -d. Kred
 ## Menjalankan contoh request
 
 Setelah gateway diperbarui, buka [Swagger UI](https://stw.stei.site/api/docs/) dan pilih **Operasional → GET /api/health → Try it out → Execute** untuk menguji koneksi tanpa akun. Halaman memuat [spesifikasi OpenAPI](https://stw.stei.site/api/openapi.json) dari gateway yang sama dan aset Swagger UI dari jsDelivr.
+
+Pilihan **Servers** menentukan tujuan request. Pilihan bawaan `/` menggunakan gateway yang menyajikan OpenAPI. Pilihan `https://stw.stei.site` menunjuk langsung ke gateway publik dan berguna saat kontrak diimpor dari file. Path di OpenAPI sudah diawali `/api`. Jika Swagger dibuka secara lokal melalui port forwarding, gunakan `/` untuk menguji gateway lokal.
+
+**Authorize** memasang kredensial pada request yang relevan. Untuk endpoint data pribadi, panggil `POST /api/auth/auth-with-password` dengan akun uji dan tempel nilai `token` ke **BearerAuth**. Swagger menambahkan awalan `Bearer`. **ApiKey** menggunakan header `X-API-Key` yang opsional untuk endpoint publik GHOSTING. Moderasi memerlukan token superuser yang hanya digunakan pengelola.
+
+Halaman publik Swagger UI dan OpenAPI keduanya disajikan oleh gateway di STB. Saat STB atau tunnel berhenti, dokumentasi tetap bisa dibaca dari `docs/openapi.json` dan `docs/API_CONTRACT.md` di repo. Request langsung melalui **Try it out** memerlukan API aktif.
 
 Import postman/GHOSTING.postman_collection.json ke Postman. Base URL publik bawaan adalah https://stw.stei.site/api. Untuk pengujian langsung pada STB, gunakan http://127.0.0.1:8088/api. Isi testEmail dan testPassword akun uji, lalu jalankan registrasi jika akun belum ada, login, dan endpoint berikutnya. Akun demo kelompok yang telah diuji adalah demo.stw@example.test; password disampaikan pengelola secara terpisah. Token dicatat hanya pada environment Postman lokal; jangan commit environment yang berisi token.
 

@@ -13,7 +13,7 @@ GHOSTING membantu pengguna menemukan destinasi dan acara budaya, menyusun itiner
 | https://stw.stei.site/api/docs/ | Dokumentasi interaktif Swagger UI |
 | https://stw.stei.site/api/ghosting/destinations | Katalog destinasi |
 
-Layanan berjalan pada STB melalui PocketBase, Nginx dan Cloudflare Tunnel dalam Docker. Seluruh destinasi, acara dan estimasi perpindahan bawaan merupakan **data sintetis untuk demonstrasi**.
+Layanan dan Swagger UI berjalan pada STB melalui PocketBase, Nginx dan Cloudflare Tunnel dalam Docker. Katalog memuat 50 destinasi nyata serta data simulasi bertanda `is_demo`. Gunakan `dataset=real` pada endpoint katalog untuk membaca data nyata.
 
 ## Struktur repositori
 

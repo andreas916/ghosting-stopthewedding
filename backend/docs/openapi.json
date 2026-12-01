@@ -3,20 +3,16 @@
   "info": {
     "title": "GHOSTING API",
     "version": "0.1.0",
-    "description": "API STOPTHEWEDDING untuk katalog destinasi dan acara, rekomendasi, itinerary, serta testimoni. Katalog berisi data nyata dan simulasi. Untuk katalog nyata, gunakan dataset=real."
+    "description": "API STOPTHEWEDDING untuk katalog destinasi dan acara, rekomendasi, itinerary, dan testimoni. Untuk destinasi nyata, gunakan `dataset=real`. Base URL integrasi adalah `https://stw.stei.site/api`. Path pada spesifikasi ini sudah memuat awalan `/api`."
   },
   "servers": [
     {
       "url": "/",
-      "description": "Gateway yang membuka Swagger UI ini"
+      "description": "Gateway saat ini (pilihan bawaan)"
     },
     {
       "url": "https://stw.stei.site",
-      "description": "Gateway publik kelompok K02"
-    },
-    {
-      "url": "http://127.0.0.1:8088",
-      "description": "Gateway lokal STB"
+      "description": "Gateway publik GHOSTING (K02)"
     }
   ],
   "tags": [
@@ -43,12 +39,14 @@
     "securitySchemes": {
       "BearerAuth": {
         "type": "http",
-        "scheme": "bearer"
+        "scheme": "bearer",
+        "description": "Tempel nilai token dari respons POST /api/auth/auth-with-password. Swagger menyertakan awalan Bearer pada header Authorization. Moderasi memerlukan token PocketBase superuser dari pengelola."
       },
       "ApiKey": {
         "type": "apiKey",
         "in": "header",
-        "name": "X-API-Key"
+        "name": "X-API-Key",
+        "description": "Kunci mitra yang diberikan pengelola. Opsional pada endpoint publik GHOSTING. Endpoint akun dan data pribadi mengikuti autentikasi masing-masing."
       }
     },
     "schemas": {
@@ -100,7 +98,8 @@
           "interests": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 80
             },
             "maxItems": 10
           },
@@ -177,7 +176,8 @@
                 "petunjuk_jelas",
                 "budaya_informatif"
               ]
-            }
+            },
+            "maxItems": 4
           },
           "red_flags": {
             "type": "array",
@@ -189,7 +189,8 @@
                 "akses_sulit",
                 "petunjuk_membingungkan"
               ]
-            }
+            },
+            "maxItems": 4
           },
           "status": {
             "type": "string",
@@ -217,7 +218,8 @@
           "interests": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 80
             },
             "maxItems": 10
           },
@@ -269,6 +271,760 @@
             "format": "password"
           }
         }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "service",
+          "group",
+          "status",
+          "version",
+          "database",
+          "integrations"
+        ],
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          },
+          "integrations": {
+            "type": "object",
+            "required": [
+              "education",
+              "health"
+            ],
+            "properties": {
+              "education": {
+                "type": "string"
+              },
+              "health": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Destination": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "region",
+          "timezone",
+          "description",
+          "categories",
+          "cost",
+          "duration_minutes",
+          "open_time",
+          "close_time",
+          "schedule_available",
+          "closed_dates",
+          "latitude",
+          "longitude",
+          "access_notes",
+          "story",
+          "etiquette",
+          "hidden_gem",
+          "curation_reason",
+          "source",
+          "information_updated_at",
+          "status",
+          "is_demo"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cost": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Biaya kunjungan dalam rupiah. null jika belum tercatat."
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "nullable": true
+          },
+          "open_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "nullable": true
+          },
+          "close_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "nullable": true
+          },
+          "schedule_available": {
+            "type": "boolean"
+          },
+          "closed_dates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "access_notes": {
+            "type": "string"
+          },
+          "story": {
+            "type": "string"
+          },
+          "etiquette": {
+            "type": "string"
+          },
+          "hidden_gem": {
+            "type": "boolean"
+          },
+          "curation_reason": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "information_updated_at": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "published"
+            ]
+          },
+          "is_demo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DestinationDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Destination"
+          },
+          {
+            "type": "object",
+            "required": [
+              "experience_summary"
+            ],
+            "properties": {
+              "experience_summary": {
+                "$ref": "#/components/schemas/ExperienceSummary"
+              }
+            }
+          }
+        ]
+      },
+      "ExperienceSummary": {
+        "type": "object",
+        "required": [
+          "total_reviews",
+          "green_flags",
+          "red_flags",
+          "latest_visited_on",
+          "visit_verified"
+        ],
+        "properties": {
+          "total_reviews": {
+            "type": "integer"
+          },
+          "green_flags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "red_flags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "latest_visited_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "visit_verified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "destination_id",
+          "date",
+          "start_time",
+          "end_time",
+          "cost",
+          "description",
+          "source",
+          "information_updated_at",
+          "status",
+          "is_demo"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "destination_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "start_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "end_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "cost": {
+            "type": "integer",
+            "nullable": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "information_updated_at": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "published"
+            ]
+          },
+          "is_demo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Recommendation": {
+        "type": "object",
+        "required": [
+          "destination",
+          "score",
+          "reasons",
+          "experience_summary"
+        ],
+        "properties": {
+          "destination": {
+            "$ref": "#/components/schemas/Destination"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "experience_summary": {
+            "$ref": "#/components/schemas/ExperienceSummary"
+          }
+        }
+      },
+      "Itinerary": {
+        "type": "object",
+        "required": [
+          "date",
+          "mode",
+          "start_location_id",
+          "end_location_id",
+          "start_time",
+          "end_time",
+          "agenda",
+          "total_known_cost",
+          "budget",
+          "return_travel_minutes",
+          "estimated_finish_time",
+          "unscheduled",
+          "status",
+          "warnings",
+          "algorithm",
+          "optimality_guaranteed",
+          "review_note",
+          "generated_at",
+          "is_demo"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "car",
+              "motorcycle",
+              "walking"
+            ]
+          },
+          "start_location_id": {
+            "type": "string"
+          },
+          "end_location_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "start_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "end_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "agenda": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgendaItem"
+            }
+          },
+          "total_known_cost": {
+            "type": "integer"
+          },
+          "budget": {
+            "type": "integer"
+          },
+          "return_travel_minutes": {
+            "type": "integer",
+            "nullable": true
+          },
+          "estimated_finish_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "unscheduled": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "destination_id": {
+                  "type": "string"
+                },
+                "event_id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "partial"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "optimality_guaranteed": {
+            "type": "boolean"
+          },
+          "review_note": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_demo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AgendaItem": {
+        "type": "object",
+        "required": [
+          "destination_id",
+          "destination_name",
+          "event_id",
+          "event_name",
+          "start_time",
+          "end_time",
+          "arrival_time",
+          "waiting_minutes",
+          "travel_minutes",
+          "travel_source",
+          "travel_updated_at",
+          "cost",
+          "snapshot"
+        ],
+        "properties": {
+          "destination_id": {
+            "type": "string"
+          },
+          "destination_name": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "event_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "start_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "end_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "arrival_time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "waiting_minutes": {
+            "type": "integer"
+          },
+          "travel_minutes": {
+            "type": "integer"
+          },
+          "travel_source": {
+            "type": "string"
+          },
+          "travel_updated_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "cost": {
+            "type": "integer"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/Destination"
+          }
+        }
+      },
+      "SavedItinerary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "preferences",
+          "plan"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Itinerary"
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "required": [
+          "id",
+          "destination_id",
+          "text",
+          "visited_on",
+          "green_flags",
+          "red_flags",
+          "status",
+          "visit_verified"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "destination_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "visited_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "green_flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "biaya_transparan",
+                "terawat",
+                "petunjuk_jelas",
+                "budaya_informatif"
+              ]
+            }
+          },
+          "red_flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "biaya_tambahan",
+                "kebersihan",
+                "akses_sulit",
+                "petunjuk_membingungkan"
+              ]
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "hidden"
+            ]
+          },
+          "visit_verified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OwnReview": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Review"
+          },
+          {
+            "type": "object",
+            "required": [
+              "user_id"
+            ],
+            "properties": {
+              "user_id": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Favorite": {
+        "type": "object",
+        "required": [
+          "id",
+          "destination_id",
+          "available",
+          "destination"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "destination_id": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "destination": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Destination"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "null jika destinasi tidak lagi terbit."
+          }
+        }
+      },
+      "UserRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "collectionId",
+          "collectionName"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "collectionId": {
+            "type": "string"
+          },
+          "collectionName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "emailVisibility": {
+            "type": "boolean"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthSession": {
+        "type": "object",
+        "required": [
+          "token",
+          "record"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token PocketBase untuk BearerAuth."
+          },
+          "record": {
+            "$ref": "#/components/schemas/UserRecord"
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Input atau parameter tidak valid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Kredensial tidak tersedia atau tidak valid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Endpoint hanya tersedia bagi PocketBase superuser.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "Data tidak tersedia atau berada di luar akses pengguna.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Batas frekuensi permintaan gateway terlampaui.",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
       }
     }
   },
@@ -288,7 +1044,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint",
+            "description": "Berhasil.",
             "content": {
               "application/json": {
                 "example": {
@@ -301,24 +1057,18 @@
                     "education": "not_connected",
                     "health": "not_connected"
                   }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
                 }
               }
             }
           },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
-          },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         }
       }
@@ -338,22 +1088,50 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "page",
+                    "perPage",
+                    "totalItems",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Destination"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "perPage": {
+                      "type": "integer"
+                    },
+                    "totalItems": {
+                      "type": "integer"
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -401,7 +1179,11 @@
             "name": "hidden_gem",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           },
           {
@@ -437,22 +1219,23 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
-          },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationDetail"
+                }
+              }
+            }
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error401"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -483,22 +1266,50 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "page",
+                    "perPage",
+                    "totalItems",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Event"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "perPage": {
+                      "type": "integer"
+                    },
+                    "totalItems": {
+                      "type": "integer"
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -549,7 +1360,8 @@
               "default": "all"
             }
           }
-        ]
+        ],
+        "description": "Tanpa date, menampilkan acara pada hari ini atau setelahnya menurut WIB. Isi date untuk memilih tanggal tertentu. dataset=real dapat mengembalikan daftar kosong."
       }
     },
     "/api/ghosting/flag-categories": {
@@ -567,22 +1379,50 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
-          },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "green_flags",
+                    "red_flags"
+                  ],
+                  "properties": {
+                    "green_flags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "biaya_transparan",
+                          "terawat",
+                          "petunjuk_jelas",
+                          "budaya_informatif"
+                        ]
+                      }
+                    },
+                    "red_flags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "biaya_tambahan",
+                          "kebersihan",
+                          "akses_sulit",
+                          "petunjuk_membingungkan"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         }
       }
@@ -602,22 +1442,38 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "totalItems"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Recommendation"
+                      }
+                    },
+                    "totalItems": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "requestBody": {
@@ -654,22 +1510,23 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Itinerary"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "requestBody": {
@@ -695,7 +1552,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Menghitung rencana tanpa menyimpan data akun. Status partial menandakan agenda tidak lengkap atau belum ada agenda yang memenuhi batas input."
       }
     },
     "/api/ghosting/itineraries": {
@@ -712,22 +1570,50 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "page",
+                    "perPage",
+                    "totalItems",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SavedItinerary"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "perPage": {
+                      "type": "integer"
+                    },
+                    "totalItems": {
+                      "type": "integer"
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -764,26 +1650,24 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+          "201": {
+            "description": "Data berhasil dibuat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedItinerary"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
-          },
-          "201": {
-            "description": "Data baru berhasil dibuat"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "requestBody": {
@@ -829,22 +1713,23 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
-          },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedItinerary"
+                }
+              }
+            }
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error401"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -871,22 +1756,26 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedItinerary"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error401"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -939,26 +1828,17 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
-          },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+          "204": {
+            "description": "Berhasil. Respons tidak memiliki body."
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error401"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
-          },
-          "204": {
-            "description": "Berhasil dihapus, tanpa body"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -988,22 +1868,53 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "page",
+                    "perPage",
+                    "totalItems",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Review"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "perPage": {
+                      "type": "integer"
+                    },
+                    "totalItems": {
+                      "type": "integer"
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error401"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1051,25 +1962,36 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
-          },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
-          },
-          "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
-          },
-          "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnReview"
+                }
+              }
+            }
           },
           "201": {
-            "description": "Data baru berhasil dibuat"
+            "description": "Data berhasil dibuat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1113,26 +2035,17 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
-          },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+          "204": {
+            "description": "Berhasil. Respons tidak memiliki body."
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error401"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
-          },
-          "204": {
-            "description": "Berhasil dihapus, tanpa body"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1161,22 +2074,50 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "page",
+                    "perPage",
+                    "totalItems",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OwnReview"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "perPage": {
+                      "type": "integer"
+                    },
+                    "totalItems": {
+                      "type": "integer"
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1215,26 +2156,42 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+          "201": {
+            "description": "Data berhasil dibuat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "status"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error401"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
-          },
-          "201": {
-            "description": "Data baru berhasil dibuat"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1286,22 +2243,50 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "page",
+                    "perPage",
+                    "totalItems",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Favorite"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "perPage": {
+                      "type": "integer"
+                    },
+                    "totalItems": {
+                      "type": "integer"
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1341,25 +2326,57 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
-          },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
-          },
-          "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
-          },
-          "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
-          },
-          "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "destination_id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "destination_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "201": {
-            "description": "Data baru berhasil dibuat"
+            "description": "Data berhasil dibuat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "destination_id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "destination_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1385,26 +2402,17 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
-          },
-          "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+          "204": {
+            "description": "Berhasil. Respons tidak memiliki body."
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
-          },
-          "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error401"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
-          },
-          "204": {
-            "description": "Berhasil dihapus, tanpa body"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1433,22 +2441,29 @@
         ],
         "responses": {
           "200": {
-            "description": "Berhasil; JSON sesuai fungsi endpoint"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid atau aturan bisnis tidak terpenuhi"
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
-            "description": "Token diperlukan atau API key salah"
+            "$ref": "#/components/responses/Error401"
           },
           "403": {
-            "description": "Hak akses tidak sesuai"
+            "$ref": "#/components/responses/Error403"
           },
           "404": {
-            "description": "Data tidak tersedia atau bukan milik pengguna"
+            "$ref": "#/components/responses/Error404"
           },
           "429": {
-            "description": "Batas pemanggilan gateway terlampaui"
+            "$ref": "#/components/responses/Error429"
           }
         },
         "parameters": [
@@ -1486,7 +2501,7 @@
             }
           }
         },
-        "description": "Token superuser dari login lokal PocketBase; pengguna biasa ditolak."
+        "description": "BearerAuth harus berisi token PocketBase superuser. Token akun pengguna biasa menghasilkan HTTP 403."
       }
     },
     "/api/auth/records": {
@@ -1507,10 +2522,20 @@
         },
         "responses": {
           "200": {
-            "description": "Berhasil"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRecord"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Kredensial atau input tidak valid"
+            "$ref": "#/components/responses/Error400"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
           }
         },
         "operationId": "registerAccount"
@@ -1534,13 +2559,24 @@
         },
         "responses": {
           "200": {
-            "description": "Berhasil"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Kredensial atau input tidak valid"
+            "$ref": "#/components/responses/Error400"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
           }
         },
-        "operationId": "loginAccount"
+        "operationId": "loginAccount",
+        "description": "Masuk dengan akun uji. Gunakan field token dari respons pada bagian Authorize → BearerAuth."
       }
     },
     "/api/auth/auth-refresh": {
@@ -1556,10 +2592,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Token dan record pengguna"
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            }
           },
           "401": {
-            "description": "Token tidak valid"
+            "$ref": "#/components/responses/Error401"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
           }
         },
         "operationId": "refreshSession"
@@ -1573,7 +2619,7 @@
         "summary": "Alias status core melalui gateway",
         "responses": {
           "200": {
-            "description": "Core dan database tersedia",
+            "description": "Layanan dan basis data dapat diakses.",
             "content": {
               "application/json": {
                 "example": {
@@ -1586,12 +2632,27 @@
                     "education": "not_connected",
                     "health": "not_connected"
                   }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
           }
         },
-        "operationId": "gatewayHealth"
+        "operationId": "gatewayHealth",
+        "security": [
+          {},
+          {
+            "ApiKey": []
+          }
+        ]
       }
     }
   }

@@ -1,11 +1,12 @@
 # Kontrak API GHOSTING
 
-Versi 0.1.0. Base path /api; seluruh contoh memakai data sintetis. Kontrak mesin lengkap: openapi.json.
+Versi API 0.1.0. Base path `/api`. [OpenAPI](openapi.json) merinci skema request dan respons. Data simulasi ditandai dengan `is_demo`.
 
-Base URL publik: https://stw.stei.site/api. Health: https://stw.stei.site/api/health. Domain K02 telah diuji kelompok pada 23 November 2026; konfirmasi API Registry masih menunggu informasi kelas.
+Base URL publik adalah `https://stw.stei.site/api`. Untuk API Registry, gunakan [Swagger UI](https://stw.stei.site/api/docs/) pada kolom dokumentasi.
 
 | Method | Endpoint | Akses | Fungsi |
 |---|---|---|---|
+| GET | /api/health | Publik, API key mitra opsional | Alias health melalui gateway |
 | GET | /api/ghosting/health | Publik; API key mitra opsional | Status database dan layanan |
 | GET | /api/ghosting/destinations | Publik; API key mitra opsional | Daftar destinasi terbit |
 | GET | /api/ghosting/destinations/{id} | Publik; API key mitra opsional | Detail budaya dan ringkasan pengalaman |
@@ -38,7 +39,7 @@ Detail menyertakan `timezone` dan `schedule_available` untuk menyatakan ketersed
 
 Daftar memakai items, page, perPage, totalItems, dan totalPages. Batas perPage 1–100. Status umum 400 untuk input tidak valid, 401 untuk autentikasi, 403 untuk kewenangan, 404 untuk data tidak tersedia atau bukan milik pengguna, 429 untuk rate limit gateway.
 
-Simpan atau ubah itinerary mengirim title dan preferences; agenda dihitung ulang di server. Generate tidak menyimpan data akun. Rencana dengan pilihan wajib yang tidak muat diberi status partial dan unscheduled.
+Simpan atau ubah itinerary mengirim `title` dan `preferences`. Server menghitung ulang agenda. Generate hanya menghitung rencana. Pembuatan itinerary mengembalikan HTTP 201, pembaruan HTTP 200, dan penghapusan HTTP 204 dengan body kosong. Rencana dengan pilihan wajib yang belum terakomodasi ditandai `partial` dan dirinci di `unscheduled`.
 
 PUT testimoni membuat atau memperbarui satu record per pengguna/destinasi; status hidden hanya dapat diubah melalui admin. GET testimoni publik tidak mengekspos identitas akun.
 
