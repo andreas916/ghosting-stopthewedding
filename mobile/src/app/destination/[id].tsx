@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from 'react';
 import {Pressable,Text,View} from 'react-native';
-import {router,useLocalSearchParams} from 'expo-router';
+import {Link,router,useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {api} from '../../services/ApiService';
 import {useAsync} from '../../hooks/useAsync';
@@ -8,6 +8,8 @@ import {useAuth,usePlanner} from '../../context/AppContext';
 import {Button,DestinationVisual,Empty,Header,Input,Loading,Notice,Page,Pill,s} from '../../components/ui';
 import {COLORS as C} from '../../theme/colors';
 import {errorText,FLAG_LABELS,friendlyDate,money} from '../../utils/format';
+import {categoryLabel} from '../../utils/catalogue';
+import {destinationAdmission} from '../../data/destinationAdmission';
 
 export default function DestinationScreen() {
   const {id}=useLocalSearchParams<{id:string}>();const {token,user}=useAuth(),planner=usePlanner();
@@ -22,9 +24,22 @@ export default function DestinationScreen() {
   if(loading)return <Page><Header title="Detail tempat" back/><Loading/></Page>;
   if(error||!data)return <Page><Header title="Detail tempat" back/><Empty title="Tempat belum tersedia" text={error||'Informasi tidak ditemukan.'} onRetry={refresh}/></Page>;
   const d=data.destination,summary=d.experience_summary;
+  const admission=destinationAdmission(d);
+  const destinationSource=d.source?.split(/\s+/).find((url):url is `https://${string}`=>url.startsWith('https://'));
   const canSchedule=!!(d.open_time&&d.close_time&&d.duration_minutes&&d.cost!==null);
-  return <Page><Header title="Kenali tempatnya" back/><DestinationVisual destination={d} large/><View style={[s.row,{flexWrap:'wrap'}]}>{d.categories.map(x=><Pill key={x} text={x}/>)}{d.hidden_gem?<Pill text="✦ Hidden gem" tone="green"/>:null}</View><View style={{gap:7}}><Text style={s.title}>{d.name}</Text><View style={s.row}><Ionicons name="location-outline" size={16} color={C.muted}/><Text style={s.muted}>{d.region}</Text></View></View>
-    {d.cost!==null||(d.open_time&&d.close_time)||d.duration_minutes?<View style={[s.card,{flexDirection:'row',flexWrap:'wrap',gap:12,justifyContent:'space-between'}]}><View><Text style={s.small}>Biaya kunjungan</Text><Text style={[s.h3,{color:C.primary}]}>{money(d.cost)}</Text></View><View><Text style={s.small}>Jam kunjungan</Text><Text style={s.h3}>{d.open_time&&d.close_time?`${d.open_time}–${d.close_time}`:'Belum diketahui'}</Text></View><View><Text style={s.small}>Durasi</Text><Text style={s.h3}>{d.duration_minutes?`${d.duration_minutes} mnt`:'Belum diketahui'}</Text></View></View>:null}
+  return <Page><Header title="Kenali tempatnya" back/><DestinationVisual destination={d} large/><View style={[s.row,{flexWrap:'wrap'}]}>{d.categories.map(x=><Pill key={x} text={categoryLabel(x)}/>)}{d.hidden_gem?<Pill text="✦ Hidden gem" tone="green"/>:null}</View><View style={{gap:7}}><Text style={s.title}>{d.name}</Text><View style={s.row}><Ionicons name="location-outline" size={16} color={C.muted}/><Text style={s.muted}>{d.region}</Text></View></View>
+    <View style={s.card}>
+      <View style={{gap:4}}>
+        <Text style={s.small}>{admission&&!admission.source?'Biaya kunjungan':'Tiket masuk'}</Text>
+        {admission?<Text style={[s.h3,{color:C.primary}]}>{money(admission.amount)}</Text>:
+          <Text style={s.body}>Tarif belum tersedia. Cek ke pengelola sebelum berkunjung.</Text>}
+        {admission?.audience?<Text style={s.small}>{admission.audience}</Text>:null}
+        {admission?.source?<Link href={admission.source} style={s.link}>Lihat sumber tarif</Link>:
+          !admission&&destinationSource?<Link href={destinationSource} style={s.link}>Lihat informasi destinasi</Link>:null}
+      </View>
+      {d.open_time&&d.close_time?<View><Text style={s.small}>Jam kunjungan</Text><Text style={s.h3}>{d.open_time}–{d.close_time}</Text></View>:null}
+      {d.duration_minutes?<View><Text style={s.small}>Durasi</Text><Text style={s.h3}>{d.duration_minutes} menit</Text></View>:null}
+    </View>
     {d.is_demo?<Notice text="Data destinasi ini merupakan simulasi untuk pengujian, bukan informasi tempat wisata nyata."/>:null}
     <Text style={s.body}>{d.description}</Text>
     {canSchedule?<Button title={planner.selected.includes(id)?'Lihat dalam rencana':'Tambahkan ke rencana'} icon="trail-sign-outline" onPress={()=>{if(!planner.selected.includes(id))planner.toggle(id);router.navigate('/planner');}}/>:<Notice text="Data kunjungan untuk menyusun itinerary belum lengkap. Lihat catatan akses di bawah."/>}

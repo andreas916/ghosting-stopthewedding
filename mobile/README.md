@@ -26,14 +26,16 @@ Akun `demo.stw@example.test` bernama Penjelajah Demo telah digunakan untuk pengu
 
 | Tab atau layar | Fungsi |
 | --- | --- |
-| Jelajah | Rekomendasi menurut minat, pencarian, hidden gem dan akses acara |
+| Jelajah | Katalog, filter kota/kategori/hidden gem, pencarian, dan akses acara |
 | Detail destinasi | Jam, biaya, durasi, budaya, etika, akses, favorit dan testimoni |
 | Rencana | Form preferensi, generator, agenda dan penyimpanan itinerary |
 | Tersimpan | Daftar rencana serta destinasi favorit milik akun |
 | Profil | Identitas, login/logout dan pengaturan koneksi |
 | Stack tambahan | Login/daftar, acara, form testimoni dan detail itinerary |
 
-Kategori minat **mengurutkan rekomendasi**, sehingga pilihan Kuliner tetap dapat menampilkan destinasi kategori lain setelah pilihan yang lebih sesuai. Pencarian dan tombol Hidden gem menyediakan penyaringan tambahan.
+Kategori di Jelajah menyaring berdasarkan tag destinasi dan dapat digabung dengan kota, pencarian, serta Hidden gem. Pilihannya mengikuti katalog kota yang dipilih. Tag yang ada di semua destinasi dalam pilihan kota cukup ditampilkan pada kartu.
+
+Kartu menampilkan nominal tarif jika tersedia. Detail menyertakan sumber untuk tarif publik yang dicatat di aplikasi. Perhitungan anggaran itinerary tetap memakai biaya dari API.
 
 Token native memakai SecureStore; versi web memakai sessionStorage. Cache identitas memakai AsyncStorage. Data favorit, itinerary dan testimoni tersimpan melalui API akun; kepemilikannya diperiksa backend. Sesi dipisahkan berdasarkan alamat API.
 

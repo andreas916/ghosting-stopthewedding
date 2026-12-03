@@ -6,6 +6,8 @@ import {router} from 'expo-router';
 import {COLORS as C,FONT as F} from '../theme/colors';
 import type {Destination,Plan} from '../types';
 import {money} from '../utils/format';
+import {categoryLabel} from '../utils/catalogue';
+import {destinationAdmission} from '../data/destinationAdmission';
 import {destinationPhotos,type DestinationPhoto} from '../data/destinationPhotos';
 type IconName=React.ComponentProps<typeof Ionicons>['name'];
 export const s=StyleSheet.create({
@@ -57,5 +59,20 @@ function DestinationImage({photo,name,category,large}:{photo:DestinationPhoto;na
   </View>;
 }
 
-export function DestinationCard({destination:d,onPress,reason}:{destination:Destination;onPress:()=>void;reason?:string}) {return <Pressable accessibilityRole="button" accessibilityLabel={`Lihat ${d.name}`} onPress={onPress} style={({pressed})=>[s.card,{flexDirection:'row',gap:14,padding:12,opacity:pressed ? 0.7 : 1}]}><DestinationVisual destination={d}/><View style={{flex:1,gap:5,justifyContent:'center'}}><Text style={[s.small,{textTransform:'uppercase',letterSpacing:1,fontSize:9}]}>{d.categories.join(' · ')}</Text><Text style={s.h3}>{d.name}</Text><View style={s.between}><Text style={[s.link,{fontSize:12}]}>{money(d.cost)}</Text>{d.duration_minutes?<Text style={s.small}>{d.duration_minutes} menit</Text>:null}</View>{d.hidden_gem?<Text style={{...s.small,color:C.green}}>✦ Hidden gem terkurasi</Text>:null}{reason?<Text numberOfLines={1} style={s.small}>{reason}</Text>:null}</View></Pressable>;}
+export function DestinationCard({destination:d,onPress}:{destination:Destination;onPress:()=>void}) {
+  const admission=destinationAdmission(d);
+  return <Pressable accessibilityRole="button" accessibilityLabel={`Lihat ${d.name}`} onPress={onPress}
+    style={({pressed})=>[s.card,{flexDirection:'row',gap:14,padding:12,opacity:pressed?0.7:1}]}>
+    <DestinationVisual destination={d}/>
+    <View style={{flex:1,gap:5,justifyContent:'center'}}>
+      {d.categories.length?<Text style={[s.small,{textTransform:'uppercase',letterSpacing:1,fontSize:9}]}>{d.categories.map(categoryLabel).join(' · ')}</Text>:null}
+      <Text style={s.h3}>{d.name}</Text>
+      <Text style={s.small}>{d.region}{d.duration_minutes?` · ${d.duration_minutes} menit`:''}</Text>
+      {admission?<Text style={[s.link,{fontSize:12}]}>
+        {money(admission.amount)}{admission.audience?<Text style={s.small}>{` · ${admission.audience}`}</Text>:null}
+      </Text>:null}
+      {d.hidden_gem?<Text style={[s.small,{color:C.green}]}>✦ Hidden gem terkurasi</Text>:null}
+    </View>
+  </Pressable>;
+}
 export function PlanTimeline({plan}:{plan:Plan}) {return <View style={{gap:18}}><View style={[s.card,{backgroundColor:C.primarySoft,borderColor:C.primarySoft}]}><Text style={s.small}>RINGKASAN PERJALANAN</Text><View style={s.between}><View><Text style={s.h2}>{plan.agenda.length} tempat</Text><Text style={s.muted}>Selesai {plan.estimated_finish_time}</Text></View><Text style={[s.h2,{color:C.primary}]}>{money(plan.total_known_cost)}</Text></View><Text style={s.small}>Tiket dan aktivitas yang tercatat</Text></View>{plan.agenda.map((a,index)=><View key={`${a.destination_id}-${index}`} style={{flexDirection:'row',gap:13}}><View style={{width:50,alignItems:'center',gap:8}}><Text style={s.h3}>{a.start_time}</Text><View style={{height:28,width:28,borderRadius:14,backgroundColor:C.primary,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:F.bold,color:'white',fontSize:11}}>{index+1}</Text></View>{index<plan.agenda.length-1?<View style={{width:1,flex:1,minHeight:45,backgroundColor:C.border}}/>:null}</View><View style={[s.card,{flex:1,padding:15}]}><Text style={s.h3}>{a.destination_name}</Text>{a.event_name?<Text style={s.body}>{a.event_name}</Text>:null}<Text style={s.muted}>{a.start_time}–{a.end_time} · {money(a.cost)}</Text><View style={s.row}><Ionicons name="walk-outline" size={15} color={C.muted}/><Text style={s.small}>Perpindahan {a.travel_minutes} menit{a.waiting_minutes?` · Tunggu ${a.waiting_minutes} menit`:''}</Text></View></View></View>)}{plan.unscheduled.length?<Notice tone="error" text={plan.unscheduled.map(x=>x.reason).join('\n')}/>:null}{plan.warnings.map((w,i)=><Text key={i} style={s.small}>• {w}</Text>)}</View>;}
