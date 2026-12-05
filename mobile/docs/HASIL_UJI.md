@@ -43,3 +43,21 @@ Screenshot validasi menggunakan teks daerah Wilayah Demo Anjay. Kedua kasus dito
 - UI browser, APK release serta integrasi API dua kelompok mitra.
 
 Sebagian aturan di atas telah diuji otomatis pada domain/kontrak API, tetapi hasil tersebut tidak disamakan dengan uji interaksi HP. Screenshot perangkat disertakan pada dokumen pengumpulan kelompok.
+
+## Audit sebelum integrasi · 3 Desember 2026
+
+Pengujian memakai export web Expo di Chromium dengan PocketBase 0.40.5 dan database sementara. Gateway lokal meneruskan alias API yang dipakai aplikasi. Ukuran layar yang diperiksa 320, 390, dan 768 piksel.
+
+| Skenario | Hasil audit lokal |
+| --- | --- |
+| Jelajah dan detail | 50 destinasi tampil. Filter Alam, Kuliner, Jakarta, Sejarah, dan Hidden gem sesuai data. Pencarian kosong dapat direset. Detail Museum Betawi menampilkan Gratis dan tautan sumber. |
+| Akun dan koneksi | Konfirmasi password berbeda dan password login salah ditolak. Daftar, keluar, masuk ulang, pemulihan sesi setelah reload, dan uji koneksi lulus. |
+| Favorit dan rencana tersimpan | Simpan dan hapus favorit lulus. Simpan, buka, dan hapus itinerary lulus. |
+| Generator itinerary | Wilayah Demo menghasilkan tiga tempat dengan anggaran Rp50.000. Perubahan isian menyembunyikan hasil sebelumnya. Anggaran Rp1.000 menghasilkan satu tempat gratis. Waktu 10 menit menampilkan hasil kosong tanpa opsi simpan. |
+| Testimoni | Publikasi dan flag tampil di detail. Kegagalan memuat riwayat menutup form sampai data berhasil dimuat ulang. |
+| Data kosong dan gangguan API | Acara nyata yang kosong memiliki pesan khusus. Katalog pulih lewat Coba lagi. Detail tetap tampil saat daftar testimoni gagal. Generator tetap bekerja saat acara gagal dimuat. Tab favorit tetap terbuka saat daftar itinerary gagal dimuat. |
+| Tes otomatis | Lint, TypeScript, 13 tes Jest, 19 tes aturan domain, dan 7 skenario PocketBase lulus. |
+
+Katalog publik berisi 50 destinasi nyata, sedangkan data operasional untuk menyusun itinerary masih tersedia di Wilayah Demo. Pengujian ini berfokus pada alur aplikasi inti sebelum integrasi.
+
+Pada 5 Desember 2026, tab Rencana diperiksa kembali di browser selebar 320 piksel menggunakan mode pengembangan dan respons API uji. Empat kondisi lulus: satu wilayah demo, beberapa wilayah, satu wilayah nyata, dan tanpa wilayah yang bisa direncanakan. Pemeriksaan juga memastikan perpindahan wilayah memakai titik awal yang sesuai dan perubahan anggaran menyembunyikan hasil lama.
