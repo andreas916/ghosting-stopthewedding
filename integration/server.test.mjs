@@ -35,30 +35,51 @@ test('public PACE concepts work without a key; assessment reports missing config
   assert.equal((await call(startPath,'a',{concept_id:'travel-vocabulary'})).status,503);
 });
 
-test('create and submit use the same scoped learner and split the GHOSTING token from the PACE key', async t=>{
-  const learners=[];
-  const call=await fixture(t,{paceKey,fetcher:async(url,options)=>{
-    if(url.startsWith(ghostingUrl)){
-      assert.equal(url,ghostingUrl+'/auth/auth-refresh');
-      assert.equal(options.headers.Authorization,'Bearer user-token');
-      assert.equal(options.headers['X-API-Key'],undefined);
-      return Response.json({record:{id:'user-01',email:'example@example.test'}});
-    }
-    assert.equal(options.headers.Authorization,undefined);
-    assert.equal(options.headers['X-API-Key'],paceKey);
-    const match=url.match(/\/partner\/learners\/([a-f0-9]{64})\/assessments(\/session-01\/submit)?$/);
-    assert.ok(match);
-    learners.push(match[1]);
-    assert.deepEqual(JSON.parse(options.body),match[2]?{answers}:{concept_id:'travel-vocabulary'});
-    return match[2]?Response.json(result):Response.json(session,{status:201});
-  }});
-  const created=await call(startPath,'user-token',{concept_id:'travel-vocabulary'});
-  assert.equal(created.status,201);
-  assert.deepEqual(await created.json(),session);
-  const graded=await call(submitPath,'user-token',{answers});
-  assert.deepEqual(await graded.json(),result);
-  assert.equal(learners[0],learners[1]);
-});
+const touristConcepts = [
+  'travel-vocabulary',
+  'museum-history-vocabulary',
+  'beach-river-vocabulary',
+  'crafts-traditions-vocabulary',
+];
+
+for (const conceptId of touristConcepts) {
+  test(`${conceptId}: loads its material and preserves the learner between create and submit`, async t=>{
+    const learners=[];
+    const material = {items:[{id:'material-01',concept_id:conceptId,content:'Example material'}]};
+    const materialPath = `/pace/concepts/${conceptId}/materials`;
+    const call=await fixture(t,{paceKey,fetcher:async(url,options)=>{
+      if(url.startsWith(ghostingUrl)){
+        assert.equal(url,ghostingUrl+'/auth/auth-refresh');
+        assert.equal(options.headers.Authorization,'Bearer user-token');
+        assert.equal(options.headers['X-API-Key'],undefined);
+        return Response.json({record:{id:'user-01',email:'example@example.test'}});
+      }
+      if(options.method==='GET'){
+        assert.equal(url,paceUrl+materialPath.slice('/pace'.length));
+        assert.equal(options.headers,undefined);
+        return Response.json(material);
+      }
+      assert.equal(options.headers.Authorization,undefined);
+      assert.equal(options.headers['X-API-Key'],paceKey);
+      const match=url.match(/\/partner\/learners\/([a-f0-9]{64})\/assessments(\/session-01\/submit)?$/);
+      assert.ok(match);
+      learners.push(match[1]);
+      assert.deepEqual(JSON.parse(options.body),match[2]?{answers}:{concept_id:conceptId});
+      return match[2]?Response.json(result):Response.json(session,{status:201});
+    }});
+    const materials = await call(materialPath);
+    assert.equal(materials.status,200);
+    assert.deepEqual(await materials.json(),material);
+    const created=await call(startPath,'user-token',{concept_id:conceptId});
+    assert.equal(created.status,201);
+    assert.deepEqual(await created.json(),session);
+    const graded=await call(submitPath,'user-token',{answers});
+    assert.equal(graded.status,200);
+    assert.deepEqual(await graded.json(),result);
+    assert.equal(learners.length,2);
+    assert.equal(learners[0],learners[1]);
+  });
+}
 
 test('rejects an expired GHOSTING session and handles partner outages', async t=>{
   let upstreamCalls=0;

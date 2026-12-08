@@ -24,8 +24,11 @@ Cocokan data
   porsi dari API dan tidak diubah oleh GHOSTING.
 - PACE: pilih satu tema yang tersedia, dengan urutan sejarah, alam,
   lalu budaya. Kosakata Wisata Umum muncul jika tersedia di katalog PACE.
-  Pada 8 Desember 2026, katalog publik memuat travel-vocabulary dan tiga
-  konsep bertema destinasi belum terlihat di deployment.
+  Katalog publik PACE sudah memuat empat konsep wisata dan materi masing-masing.
+  Coba Lawang Sewu untuk Museum dan Sejarah, Kawasan Pantai Sanur untuk
+  Pantai dan Sungai, dan Kampung Batik Laweyan untuk Kerajinan dan Tradisi.
+  Dokumentasi PACE mencatat 10 soal per kuis tematik dan 15 soal untuk
+  Kosakata Wisata Umum.
 
 Jalankan server lokal (Node.js 22.9+)
 1. Dari root repo, masuk ke folder integration.
@@ -49,8 +52,9 @@ Expo ke URL tersebut.
 Uji
 - node --test integration/server.test.mjs
 - cd mobile, lalu npm run typecheck, npm run lint, dan npm test.
-- Cek dua makanan pada setiap destinasi, materi Kosakata Wisata Umum,
-  mulai dan selesaikan kuis sampai skor tampil, serta kegagalan tiap mitra.
+- Cek dua makanan pada setiap destinasi, materi dari tiap tema yang sesuai,
+  dan Kosakata Wisata Umum. Mulai dan selesaikan kuis hingga skor serta
+  pembahasan tampil. Cek juga kegagalan tiap mitra.
 - Sebelum key PACE tersedia, jalur katalog dan materi dapat dicoba.
   Pengujian otomatis memakai respons simulasi untuk sesi dan skor.
 
