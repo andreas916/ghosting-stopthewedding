@@ -8,6 +8,18 @@ test('only displays live quizzes and keeps general travel as a fallback',()=>{
   expect(selectTravelQuizzes(['alam'],[])).toEqual([]);
 });
 
+test.each([
+  [['budaya', 'sejarah', 'kuliner'], 'museum-history-vocabulary'],
+  [['budaya', 'alam'], 'beach-river-vocabulary'],
+  [['budaya'], 'crafts-traditions-vocabulary'],
+])('matches a live thematic quiz to destination categories %j', (categories, thematicId)=>{
+  const ids = [
+    'food-vocabulary', 'greetings', 'travel-vocabulary',
+    'crafts-traditions-vocabulary', 'beach-river-vocabulary', 'museum-history-vocabulary',
+  ];
+  expect(selectTravelQuizzes(categories, ids).map(q=>q.id)).toEqual([thematicId,'travel-vocabulary']);
+});
+
 test('uses exact BatasKu IDs and has no generic meals for unmapped destinations',()=>{
   expect(foodIdsForDestination('gstdest00000040')).toEqual(['yy70s0q3ofjslho','emcq3y4ko38ujfj']);
   expect(foodIdsForDestination('unknown')).toEqual([]);

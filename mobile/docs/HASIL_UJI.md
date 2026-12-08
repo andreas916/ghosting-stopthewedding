@@ -68,3 +68,15 @@ Pada 5 Desember 2026, tab Rencana diperiksa kembali di browser selebar 320 pikse
 - API publik PACE mengembalikan katalog dan materi `travel-vocabulary`. Tiga konsep bertema destinasi belum muncul di katalog pada waktu pengecekan. Endpoint mitra tanpa key mengembalikan HTTP 401.
 - Expo web di layar 390 piksel menampilkan detail Kampung Melayu, dua makanan BatasKu, dan materi PACE dari respons publik yang direkam. Login, sesi, pengiriman jawaban, skor, dan pembahasan diuji dengan respons simulasi. Kegagalan dan pemulihan layanan kedua mitra diuji secara terpisah.
 - Lint, TypeScript, 15 tes Jest mobile, dan 3 tes server integrasi lulus. Uji pada 8 Desember 2026 melalui Expo Go berhasil. Di detail Kampung Melayu Semarang, informasi makanan dari BatasKu dan materi dari PACE tampil. Kuis Kosakata Wisata Umum dapat dimulai, jawaban berhasil dikirim, dan skor dari PACE muncul di aplikasi. Server integrasi berjalan di laptop dan diakses HP melalui hotspot.
+
+### Uji ulang setelah PACE menerbitkan topik tematik
+
+Katalog publik PACE dan server integrasi mengembalikan empat topik wisata beserta materi masing-masing. Pengguna mengonfirmasi ketiga skenario tematik lulus di Expo Go setelah pembaruan PACE.
+
+| Destinasi | Kuis yang diuji | Hasil Expo Go |
+| --- | --- | --- |
+| Lawang Sewu | Museum dan Sejarah | Materi sesuai, kuis selesai, skor dan pembahasan tampil. |
+| Kawasan Pantai Sanur | Pantai dan Sungai | Materi sesuai, kuis selesai, skor dan pembahasan tampil. |
+| Kampung Batik Laweyan | Kerajinan dan Tradisi | Materi sesuai, kuis selesai, skor dan pembahasan tampil. |
+
+Kosakata Wisata Umum tersedia sebagai pilihan tambahan dan alurnya telah lulus pada uji Expo Go sebelumnya. Pengujian otomatis mencakup pemetaan ketiga tema di aplikasi serta pengambilan materi, pembuatan sesi, dan pengiriman jawaban keempat topik dengan respons simulasi pada server integrasi.
