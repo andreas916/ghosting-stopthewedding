@@ -31,11 +31,22 @@ export function AuthProvider({children}:{children:React.ReactNode}) {
 }
 export function useAuth() {const value=useContext(AuthContext);if(!value)throw new Error('AuthProvider belum dipasang');return value;}
 
-type PlannerContextValue={selected:string[];toggle:(id:string)=>void;clear:()=>void};
-const PlannerContext=createContext<PlannerContextValue>({selected:[],toggle:()=>{},clear:()=>{}});
+type PlannerTarget={id:string;region:string};
+type PlannerContextValue={
+  selected:string[]; target:PlannerTarget|null; toggle:(id:string)=>void; clear:(ids:string[])=>void;
+  openDestination:(destination:PlannerTarget)=>void;
+};
+const PlannerContext=createContext<PlannerContextValue>({
+  selected:[],target:null,toggle:()=>{},clear:()=>{},openDestination:()=>{},
+});
 export function PlannerProvider({children}:{children:React.ReactNode}) {
   const [selected,setSelected]=useState<string[]>([]);
+  const [target,setTarget]=useState<PlannerTarget|null>(null);
   const toggle=(id:string)=>setSelected(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
-  return <PlannerContext.Provider value={{selected,toggle,clear:()=>setSelected([])}}>{children}</PlannerContext.Provider>;
+  function openDestination(destination:PlannerTarget) {
+    setSelected(prev=>prev.includes(destination.id)?prev:[...prev,destination.id]);
+    setTarget(destination);
+  }
+  return <PlannerContext.Provider value={{selected,target,toggle,clear:ids=>setSelected(prev=>prev.filter(id=>!ids.includes(id))),openDestination}}>{children}</PlannerContext.Provider>;
 }
 export const usePlanner=()=>useContext(PlannerContext);

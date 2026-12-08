@@ -35,7 +35,11 @@ Katalog Tugas 3 berisi 50 destinasi nyata beserta narasi budaya. Gunakan `GET /a
 
 Filter `dataset` didukung pada daftar destinasi dan event. Nilai `real` memilih data nyata, `demo` memilih simulasi, dan `all` (default) mengambil keduanya. Filter pencarian `q` pada destinasi mencakup nama, deskripsi, dan cerita. Periksa ketersediaan event nyata melalui `GET /api/ghosting/events?dataset=real`.
 
-Detail menyertakan `timezone` dan `schedule_available` untuk menyatakan ketersediaan jam dan durasi. Harga, jam, durasi, koordinat, dan zona waktu yang tidak tercatat dikembalikan sebagai `null`. Destinasi yang belum memiliki jadwal lengkap tetap bisa ditemukan dalam Jelajah dan dibaca mitra. Generator itinerary juga memerlukan harga dan waktu perpindahan sesuai moda.
+Detail menyertakan `timezone` dan `schedule_available` untuk menyatakan ketersediaan jam dan durasi. Harga, jam, durasi, koordinat, dan zona waktu yang tidak tercatat dikembalikan sebagai `null`. Rujukan tarif menyertakan `admission_source` dan `admission_audience` jika tersedia. Katalog tetap dapat ditampilkan saat informasi operasional belum lengkap.
+
+Di tab Rencana, `allow_estimates: true` mengizinkan jam kunjungan usulan dan perkiraan durasi. Jadwal pengelola dan hari tutup yang diketahui tetap diterapkan. Tarif yang belum diketahui ditulis sebagai `null` dan dikecualikan dari `total_known_cost`. Anggaran nol hanya menerima aktivitas dengan tarif gratis tercatat. Data rujukan operasional dan koordinat disimpan di [cataloguePlanning.js](../pb_hooks/lib/cataloguePlanning.js).
+
+Urutan perhitungan perpindahan adalah data perjalanan yang tersimpan, estimasi dari dua titik dalam kota yang sama, lalu `manual_travel_minutes` jika pengguna mengisinya. Nilai manual berlaku per perpindahan yang belum mempunyai estimasi, termasuk perjalanan kembali. Estimasi koordinat memperhitungkan moda, pengali jarak garis lurus, dan waktu tambahan. Perhitungan berjalan lokal tanpa layanan peta. Perpindahan yang perlu penyeberangan seperti Lakkang memakai cadangan manual. Tanpa rute atau cadangan, pilih destinasi tersebut sebagai titik awal untuk menyusun kunjungan di lokasi. Sumber perpindahan dicantumkan pada `travel_source`.
 
 Daftar memakai items, page, perPage, totalItems, dan totalPages. Batas perPage 1–100. Status umum 400 untuk input tidak valid, 401 untuk autentikasi, 403 untuk kewenangan, 404 untuk data tidak tersedia atau bukan milik pengguna, 429 untuk rate limit gateway.
 

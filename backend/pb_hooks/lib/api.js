@@ -2,21 +2,28 @@ function domain() { return require(__hooks + "/lib/domain.js"); }
 function text(r, k) { return r.getString(k); }
 function json(r, k, fallback) { try { return JSON.parse(toString(r.get(k))); } catch (_) { return fallback; } }
 function rows(app, collection, filter, params) { return app.findRecordsByFilter(collection, filter || "", "id", 10000, 0, params || {}); }
+function planningReference(id) { return require(__hooks + "/lib/cataloguePlanning.js")[id]; }
 function dest(r) {
   var duration = r.getInt("duration_minutes") || null;
   var open = text(r,"open_time") || null, close = text(r,"close_time") || null;
   var latitude = r.getFloat("latitude"), longitude = r.getFloat("longitude");
   var hasCoordinates = latitude !== 0 || longitude !== 0;
+  var isDemo = r.getBool("is_demo");
+  var ref = isDemo ? null : planningReference(r.id);
+  var coordinates = hasCoordinates ? [latitude, longitude] : ref && ref.coordinates;
+  var recordedCost = r.getBool("cost_known");
+  var admission = !recordedCost && ref && Number.isInteger(ref.admission);
   return {
     id: r.id, name: text(r,"name"), region: text(r,"region"), timezone: text(r,"timezone") || null,
     description: text(r,"description"), categories: json(r,"categories",[]),
-    cost: r.getBool("cost_known") ? r.getInt("cost") : null,
+    cost: recordedCost ? r.getInt("cost") : admission ? ref.admission : null,
+    admission_source: admission ? ref.source : null, admission_audience: admission ? ref.audience || null : null,
     duration_minutes: duration, open_time: open, close_time: close,
-    schedule_available: !!(duration && open && close), closed_dates: json(r,"closed_dates",[]),
-    latitude: hasCoordinates ? latitude : null, longitude: hasCoordinates ? longitude : null,
+    schedule_available: !!(duration && open && close), closed_dates: json(r,"closed_dates",[]) || [],
+    latitude: coordinates ? coordinates[0] : null, longitude: coordinates ? coordinates[1] : null,
     access_notes: text(r,"access_notes"), story: text(r,"story"), etiquette: text(r,"etiquette"),
     hidden_gem: r.getBool("hidden_gem"), curation_reason: text(r,"curation_reason"), source: text(r,"source"),
-    information_updated_at: text(r,"information_updated_at"), status: text(r,"status"), is_demo: r.getBool("is_demo")
+    information_updated_at: text(r,"information_updated_at"), status: text(r,"status"), is_demo: isDemo
   };
 }
 function event(r) { return { id:r.id, name:text(r,"name"), destination_id:text(r,"destination"), date:text(r,"event_date"), start_time:text(r,"start_time"), end_time:text(r,"end_time"), cost:r.getBool("cost_known") ? r.getInt("cost") : null, description:text(r,"description"), source:text(r,"source"), information_updated_at:text(r,"information_updated_at"), status:text(r,"status"), is_demo:r.getBool("is_demo") }; }
@@ -49,6 +56,7 @@ function publicCatalogue(app, collection, query) {
 function plan(e,body) {
   var app=e.app;
   var destinations=rows(app,"destinations",'status = "published"').map(dest);
+  destinations.forEach(function(d) { if (!d.is_demo) d.planning = planningReference(d.id); });
   var events=rows(app,"events",'status = "published"').map(event);
   var travel=rows(app,"travel_times").map(function(r){return {from_id:text(r,"from_id"),to_id:text(r,"to_id"),mode:text(r,"mode"),minutes:r.getInt("minutes"),source:text(r,"source"),updated_at:text(r,"information_updated_at")};});
   try { var result=domain().itinerary(destinations,events,travel,body);result.generated_at=new Date().toISOString();result.is_demo=result.agenda.some(function(a){return a.snapshot.is_demo;});return result; }catch(err){throw new BadRequestError(String(err.message));}

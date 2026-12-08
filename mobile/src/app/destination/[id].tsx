@@ -29,7 +29,6 @@ export default function DestinationScreen() {
   const d=data,summary=d.experience_summary;
   const admission=destinationAdmission(d);
   const destinationSource=d.source?.split(/\s+/).find((url):url is `https://${string}`=>url.startsWith('https://'));
-  const canSchedule=!!(d.open_time&&d.close_time&&d.duration_minutes&&d.cost!==null);
   return <Page><Header title="Kenali tempatnya" back/><DestinationVisual destination={d} large/><View style={[s.row,{flexWrap:'wrap'}]}>{d.categories.map(x=><Pill key={x} text={categoryLabel(x)}/>)}{d.hidden_gem?<Pill text="✦ Hidden gem" tone="green"/>:null}</View><View style={{gap:7}}><Text style={s.title}>{d.name}</Text><View style={s.row}><Ionicons name="location-outline" size={16} color={C.muted}/><Text style={s.muted}>{d.region}</Text></View></View>
     <View style={s.card}>
       <View style={{gap:4}}>
@@ -45,7 +44,8 @@ export default function DestinationScreen() {
     </View>
     {d.is_demo?<Notice text="Data destinasi ini merupakan simulasi untuk pengujian, bukan informasi tempat wisata nyata."/>:null}
     <Text style={s.body}>{d.description}</Text>
-    {canSchedule?<Button title={planner.selected.includes(id)?'Lihat dalam rencana':'Tambahkan ke rencana'} icon="trail-sign-outline" onPress={()=>{if(!planner.selected.includes(id))planner.toggle(id);router.navigate('/planner');}}/>:<Notice text="Data kunjungan untuk menyusun itinerary belum lengkap. Lihat catatan akses di bawah."/>}
+    <Button title={planner.selected.includes(id)?'Lihat dalam rencana':'Jadikan tempat wajib di Rencana'} icon="trail-sign-outline"
+      onPress={()=>{planner.openDestination({id,region:d.region});router.navigate('/planner');}}/>
     <Button title={favorite?'Tempat sudah disimpan':'Simpan tempat'} variant="outline" busy={busy} icon={favorite?'bookmark':'bookmark-outline'} onPress={toggleFavorite}/>
     {d.hidden_gem?<View style={s.card}><Text style={s.h3}>Alasan kurasi hidden gem</Text><Text style={s.body}>{d.curation_reason}</Text></View>:null}
     <View style={s.card}><Text style={s.h2}>Cerita di balik tempat</Text><Text style={s.body}>{d.story||'Cerita lokal belum tersedia.'}</Text><View style={s.divider}/><Text style={s.h3}>Etika berkunjung</Text><Text style={s.body}>{d.etiquette||'Panduan etika belum tersedia.'}</Text><Text style={s.h3}>Catatan akses</Text><Text style={s.body}>{d.access_notes||'Informasi akses belum tersedia.'}</Text><Text style={s.small}>Sumber: {d.source}{'\n'}Diperbarui {d.information_updated_at}</Text></View>

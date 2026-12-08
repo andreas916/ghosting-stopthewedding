@@ -75,4 +75,52 @@ export function DestinationCard({destination:d,onPress}:{destination:Destination
     </View>
   </Pressable>;
 }
-export function PlanTimeline({plan}:{plan:Plan}) {return <View style={{gap:18}}><View style={[s.card,{backgroundColor:C.primarySoft,borderColor:C.primarySoft}]}><Text style={s.small}>RINGKASAN PERJALANAN</Text><View style={s.between}><View><Text style={s.h2}>{plan.agenda.length} tempat</Text><Text style={s.muted}>Selesai {plan.estimated_finish_time}</Text></View><Text style={[s.h2,{color:C.primary}]}>{money(plan.total_known_cost)}</Text></View><Text style={s.small}>Tiket dan aktivitas yang tercatat</Text></View>{plan.agenda.map((a,index)=><View key={`${a.destination_id}-${index}`} style={{flexDirection:'row',gap:13}}><View style={{width:50,alignItems:'center',gap:8}}><Text style={s.h3}>{a.start_time}</Text><View style={{height:28,width:28,borderRadius:14,backgroundColor:C.primary,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:F.bold,color:'white',fontSize:11}}>{index+1}</Text></View>{index<plan.agenda.length-1?<View style={{width:1,flex:1,minHeight:45,backgroundColor:C.border}}/>:null}</View><View style={[s.card,{flex:1,padding:15}]}><Text style={s.h3}>{a.destination_name}</Text>{a.event_name?<Text style={s.body}>{a.event_name}</Text>:null}<Text style={s.muted}>{a.start_time}–{a.end_time} · {money(a.cost)}</Text><View style={s.row}><Ionicons name="walk-outline" size={15} color={C.muted}/><Text style={s.small}>Perpindahan {a.travel_minutes} menit{a.waiting_minutes?` · Tunggu ${a.waiting_minutes} menit`:''}</Text></View></View></View>)}{plan.unscheduled.length?<Notice tone="error" text={plan.unscheduled.map(x=>x.reason).join('\n')}/>:null}{plan.warnings.map((w,i)=><Text key={i} style={s.small}>• {w}</Text>)}</View>;}
+export function PlanTimeline({plan}:{plan:Plan}) {
+  function openSource(url:string) {
+    void Linking.openURL(url).catch(()=>Alert.alert('Tautan belum terbuka','Coba buka sumber saat koneksi tersedia.'));
+  }
+  const unknownCost=plan.agenda.some(a=>a.cost===null);
+  const knownSubtotal=plan.total_known_cost===0&&unknownCost?'Rp0 tercatat':money(plan.total_known_cost);
+  return <View style={{gap:18}}>
+    <View style={[s.card,{backgroundColor:C.primarySoft,borderColor:C.primarySoft}]}>
+      <Text style={s.small}>RINGKASAN PERJALANAN</Text>
+      <View style={s.between}>
+        <View><Text style={s.h2}>{plan.agenda.length} tempat</Text><Text style={s.muted}>Perkiraan selesai {plan.estimated_finish_time}</Text></View>
+        <Text style={[s.h2,{color:C.primary}]}>{knownSubtotal}</Text>
+      </View>
+      <Text style={s.small}>Subtotal tiket dan aktivitas yang tercatat</Text>
+      {plan.return_travel_minutes!=null?<Text style={s.small}>
+        {plan.end_location_id===plan.start_location_id?'Kembali ke titik awal':'Menuju titik akhir'} {plan.return_travel_minutes} menit{plan.return_travel_source?` · ${plan.return_travel_source}`:''}
+      </Text>:null}
+    </View>
+    {plan.agenda.map((a,index)=>{
+      const source=a.visit_source?.startsWith('https://')?a.visit_source:null;
+      const admission=destinationAdmission(a.snapshot);
+      const admissionSource=admission?.source;
+      return <View key={a.destination_id} style={{flexDirection:'row',gap:13}}>
+        <View style={{width:50,alignItems:'center',gap:8}}>
+          <Text style={s.h3}>{a.start_time}</Text>
+          <View style={{height:28,width:28,borderRadius:14,backgroundColor:C.primary,alignItems:'center',justifyContent:'center'}}>
+            <Text style={{fontFamily:F.bold,color:'white',fontSize:11}}>{index+1}</Text>
+          </View>
+          {index<plan.agenda.length-1?<View style={{width:1,flex:1,minHeight:45,backgroundColor:C.border}}/>:null}
+        </View>
+        <View style={[s.card,{flex:1,padding:15}]}>
+          <Text style={s.h3}>{a.destination_name}</Text>
+          {a.event_name?<Text style={s.body}>{a.event_name}</Text>:null}
+          <Text style={s.muted}>{a.start_time}–{a.end_time} · {money(a.cost)}{admission?.audience?` · ${admission.audience}`:''}</Text>
+          <Text style={s.small}>{a.travel_minutes===0?'Sudah di lokasi':`Perpindahan ${a.travel_minutes} menit`}
+            {a.waiting_minutes?` · Tunggu ${a.waiting_minutes} menit`:''}
+          </Text>
+          {a.travel_minutes>0&&a.travel_source?<Text style={s.small}>{a.travel_source}</Text>:null}
+          {a.planning_notes?.map(note=><Text key={note} style={s.small}>{note}</Text>)}
+          {source?<Text accessibilityRole="link" style={s.link} onPress={()=>openSource(source)}>Sumber jam atau tarif</Text>:null}
+          {admissionSource&&admissionSource!==source?<Text accessibilityRole="link" style={s.link}
+            onPress={()=>openSource(admissionSource)}>Sumber tarif</Text>:null}
+        </View>
+      </View>;
+    })}
+    {plan.unscheduled.length?<Notice tone="error" text={plan.unscheduled.map(x=>x.name?`${x.name}. ${x.reason}`:x.reason).join('\n')}/>:null}
+    {plan.warnings.map(w=><Text key={w} style={s.small}>• {w}</Text>)}
+  </View>;
+}
