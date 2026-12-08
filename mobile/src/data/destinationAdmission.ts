@@ -27,7 +27,14 @@ const publishedAdmission: Readonly<Partial<Record<string, Admission>>> = {
   },
 };
 
-export function destinationAdmission(destination: Pick<Destination, 'id' | 'cost' | 'is_demo'>): Admission | undefined {
-  if (destination.cost != null) return {amount: destination.cost};
+export function destinationAdmission(destination: Pick<Destination, 'id' | 'cost' | 'is_demo' | 'admission_source' | 'admission_audience'>): Admission | undefined {
+  if (destination.cost != null) {
+    const source = destination.admission_source;
+    return {
+      amount: destination.cost,
+      audience: destination.admission_audience ?? undefined,
+      source: source?.startsWith('https://') ? source as `https://${string}` : undefined,
+    };
+  }
   if (!destination.is_demo) return publishedAdmission[destination.id];
 }

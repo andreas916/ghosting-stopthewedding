@@ -24,3 +24,91 @@ test('unknown flag and future visit date are rejected',()=>{assert.throws(()=>D.
 test('closed destination is excluded from the schedule',()=>{let ds=destinations.map(d=>({...d,closed_dates:['2026-12-05']}));let r=D.itinerary(ds,events,demo.travel_times,p);assert.equal(r.agenda.length,0);});
 test('unknown activity price is not counted as free',()=>{let ds=destinations.map(d=>({...d,cost:null}));let r=D.itinerary(ds,events,demo.travel_times,p);assert.equal(r.agenda.length,0);});
 test('itinerary supports a free activity with zero budget',()=>{let r=D.itinerary(destinations,events,demo.travel_times,{...p,budget:0});assert.equal(r.total_known_cost,0);assert.ok(r.agenda.length);});
+
+const fs = require('node:fs');
+const vm = require('node:vm');
+const planning = require('../pb_hooks/lib/cataloguePlanning');
+const catalogue = [];
+const collection = {fields:{getByName:()=>({}),add:()=>{}}};
+const migration = fs.readFileSync(require.resolve('../pb_migrations/1795910400_real_catalogue.js'), 'utf8');
+vm.runInNewContext(migration, {
+  TextField: class {},
+  Record: class { set(key, value) { this[key] = value; } },
+  migrate: run => run({
+    findCollectionByNameOrId: () => collection,
+    save: entry => { if (entry !== collection) catalogue.push(entry); },
+  }),
+});
+const real = catalogue.map(d => {
+  const ref = planning[d.id] || {};
+  const [latitude,longitude] = ref.coordinates || [null,null];
+  return {...d, latitude, longitude, planning:ref, closed_dates:null, cost:ref.admission ?? null};
+});
+const realPrefs = {...p, date:'2026-12-09', allow_estimates:true};
+const first = id => real.find(d=>d.id===id);
+
+test('all 50 published destinations work as a starting visit across 10 cities', () => {
+  assert.equal(real.length, 50);
+  assert.equal(new Set(real.map(d=>d.region)).size, 10);
+  for (const d of real) {
+    const result = D.itinerary(real, [], [], {
+      ...realPrefs, region:d.region, start_location_id:d.id, must_visit_ids:[d.id],
+    });
+    assert.equal(result.agenda[0]?.destination_id, d.id, d.name);
+    assert.equal(result.unscheduled.length, 0, d.name);
+    assert.equal(result.agenda[0].cost, d.cost, d.name);
+    assert.ok(result.estimated_finish_time<=realPrefs.end_time);
+  }
+});
+
+test('every city has an automatic multi-stop plan and supports all three transport modes', () => {
+  for (const region of new Set(real.map(d=>d.region))) {
+    const mapped = real.filter(d=>d.region===region&&d.latitude!==null);
+    for (const mode of ['car','motorcycle','walking']) {
+      const result = mapped.map(start=>D.itinerary(real, [], [], {
+        ...realPrefs, mode, region, start_location_id:start.id, end_location_id:start.id, must_visit_ids:[start.id],
+      })).find(plan=>plan.agenda.length>=2);
+      assert.ok(result, region+' '+mode);
+      assert.ok(result.agenda[1].travel_minutes>0);
+      assert.equal(result.agenda[1].travel_source, 'Estimasi dari jarak garis lurus');
+      assert.ok(result.return_travel_minutes>0);
+      assert.ok(result.estimated_finish_time<=realPrefs.end_time);
+    }
+  }
+});
+
+test('travel falls back to user-entered minutes for Lakkang, including the return', () => {
+  const start = first('gstdest00000029'), lakkang = first('gstdest00000062');
+  const settings = {...realPrefs,region:start.region,start_location_id:start.id,end_location_id:start.id,must_visit_ids:[lakkang.id]};
+  const withoutManual = D.itinerary([start,lakkang], [], [], settings);
+  assert.equal(withoutManual.unscheduled[0].destination_id, lakkang.id);
+  assert.match(withoutManual.unscheduled[0].reason, /perpindahan/);
+  const result = D.itinerary([start,lakkang], [], [], {...settings,manual_travel_minutes:45,end_time:'10:30'});
+  assert.deepEqual(result.agenda.map(d=>d.destination_id), [lakkang.id]);
+  assert.equal(result.agenda[0].travel_minutes, 45);
+  assert.equal(result.return_travel_minutes, 45);
+  assert.equal(result.return_travel_source, 'Cadangan menit yang kamu isi');
+  assert.equal(result.estimated_finish_time, '10:30');
+});
+
+test('reference hours vary by day and closed days remain excluded', () => {
+  const d = first('gstdest00000003');
+  const settings = {...realPrefs,region:d.region,start_location_id:d.id,must_visit_ids:[d.id],end_time:'19:00',start_time:'17:00'};
+  const saturday = D.itinerary([d], [], [], {...settings,date:'2026-12-12'});
+  assert.equal(saturday.agenda[0].start_time,'17:00');
+  assert.equal(saturday.agenda[0].cost,0);
+  const monday = D.itinerary([d], [], [], {...settings,date:'2026-12-14'});
+  assert.match(monday.unscheduled[0].reason,/tutup/);
+});
+
+test('unknown cost stays null and is neither free nor included in the known subtotal', () => {
+  const d = first('gstdest00000062');
+  const settings = {...realPrefs,region:d.region,start_location_id:d.id,must_visit_ids:[d.id]};
+  const result = D.itinerary([d], [], [], settings);
+  assert.equal(result.agenda[0].cost,null);
+  assert.equal(result.total_known_cost,0);
+  assert.ok(result.agenda[0].planning_notes.some(note=>note.includes('Tarif')));
+  assert.equal(D.itinerary([d], [], [], {...settings,budget:0}).agenda.length,0);
+  assert.equal(D.itinerary([d], [], [], {...settings,allow_estimates:false}).agenda.length,0);
+  assert.throws(()=>D.itinerary([d], [], [], {...settings,manual_travel_minutes:0}),/Cadangan perpindahan/);
+});

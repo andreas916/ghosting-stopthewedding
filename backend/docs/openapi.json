@@ -116,6 +116,17 @@
               "type": "string"
             },
             "maxItems": 5
+          },
+          "allow_estimates": {
+            "type": "boolean",
+            "default": false,
+            "description": "Izinkan draf destinasi nyata dengan estimasi waktu atau tarif belum diketahui. Anggaran membatasi subtotal tarif yang diketahui."
+          },
+          "manual_travel_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "Cadangan menit per perpindahan tanpa data atau estimasi yang tersedia. Memerlukan allow_estimates."
           }
         },
         "example": {
@@ -431,6 +442,16 @@
           },
           "is_demo": {
             "type": "boolean"
+          },
+          "admission_source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sumber rujukan tarif bila dipakai untuk melengkapi katalog."
+          },
+          "admission_audience": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kategori pengunjung yang berlaku untuk tarif rujukan."
           }
         }
       },
@@ -633,7 +654,8 @@
             }
           },
           "total_known_cost": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Subtotal tiket dan aktivitas yang tarifnya diketahui."
           },
           "budget": {
             "type": "integer"
@@ -661,6 +683,9 @@
                   "type": "string"
                 },
                 "reason": {
+                  "type": "string"
+                },
+                "name": {
                   "type": "string"
                 }
               }
@@ -694,6 +719,10 @@
           },
           "is_demo": {
             "type": "boolean"
+          },
+          "return_travel_source": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -755,10 +784,22 @@
             "nullable": true
           },
           "cost": {
-            "type": "integer"
+            "type": "integer",
+            "nullable": true,
+            "description": "Tarif kunjungan yang diketahui, atau null jika perlu dikonfirmasi."
           },
           "snapshot": {
             "$ref": "#/components/schemas/Destination"
+          },
+          "planning_notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visit_source": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
