@@ -61,3 +61,10 @@ Pengujian memakai export web Expo di Chromium dengan PocketBase 0.40.5 dan datab
 Katalog publik berisi 50 destinasi nyata, sedangkan data operasional untuk menyusun itinerary masih tersedia di Wilayah Demo. Pengujian ini berfokus pada alur aplikasi inti sebelum integrasi.
 
 Pada 5 Desember 2026, tab Rencana diperiksa kembali di browser selebar 320 piksel menggunakan mode pengembangan dan respons API uji. Empat kondisi lulus: satu wilayah demo, beberapa wilayah, satu wilayah nyata, dan tanpa wilayah yang bisa direncanakan. Pemeriksaan juga memastikan perpindahan wilayah memakai titik awal yang sesuai dan perubahan anggaran menyembunyikan hasil lama.
+
+## Integrasi mitra · 8 Desember 2026
+
+- API publik BatasKu mengembalikan dua record yang cocok pada masing-masing dari tiga destinasi kuliner. Pengujian memakai ID record yang dipakai aplikasi.
+- API publik PACE mengembalikan katalog dan materi `travel-vocabulary`. Tiga konsep bertema destinasi belum muncul di katalog pada waktu pengecekan. Endpoint mitra tanpa key mengembalikan HTTP 401.
+- Expo web di layar 390 piksel menampilkan detail Kampung Melayu, dua makanan BatasKu, dan materi PACE dari respons publik yang direkam. Login, sesi, pengiriman jawaban, skor, dan pembahasan diuji dengan respons simulasi. Kegagalan dan pemulihan layanan kedua mitra diuji secara terpisah.
+- Lint, TypeScript, 15 tes Jest mobile, dan 3 tes server integrasi lulus. Uji pada 8 Desember 2026 melalui Expo Go berhasil. Di detail Kampung Melayu Semarang, informasi makanan dari BatasKu dan materi dari PACE tampil. Kuis Kosakata Wisata Umum dapat dimulai, jawaban berhasil dikirim, dan skor dari PACE muncul di aplikasi. Server integrasi berjalan di laptop dan diakses HP melalui hotspot.

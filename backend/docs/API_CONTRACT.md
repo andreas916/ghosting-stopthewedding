@@ -45,4 +45,4 @@ PUT testimoni membuat atau memperbarui satu record per pengguna/destinasi; statu
 
 API key salah ditolak. Akses informasi publik tanpa key tetap tersedia. API key tidak memberi akses ke itinerary pengguna. Dua key mitra yang berbeda dibuat di .env pada STB.
 
-Data uji tidak mengklaim kondisi wisata nyata. Informasi dua mitra masih not_connected; belum ada pemanggilan API Education atau Health.
+Data simulasi diberi penanda `is_demo`. Field `integrations` pada health API inti menggambarkan koneksi dari STB. Integrasi pada aplikasi memakai katalog publik BatasKu dan [server kuis PACE](../../integration/README.txt) di luar STB.

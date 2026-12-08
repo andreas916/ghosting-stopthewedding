@@ -1,5 +1,7 @@
 import {createClient} from './clientCore';
 import type {AuthResponse, CulturalEvent, Destination, Favorite, Page, Plan, Preferences, Recommendation, SavedPlan, Testimony} from '../types';
+import type {BatasKuFood,PaceAnswer,PaceConcept,PaceMaterial,PaceResult,PaceSession} from './partnerTypes';
+import {foodFilter} from '../utils/partnerCatalogue';
 
 export const DEFAULT_API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://stw.stei.site/api';
 let baseUrl = DEFAULT_API_URL;
@@ -7,8 +9,21 @@ export const getBaseUrl = () => baseUrl;
 export const setBaseUrl = (url: string) => {baseUrl = url;};
 type Options = {method?: string; body?: unknown; token?: string};
 const raw = createClient(getBaseUrl);
+const integrationUrl = process.env.EXPO_PUBLIC_INTEGRATION_URL?.trim();
+const paceRead = createClient(() => integrationUrl || 'https://placeholder.stei.site/api');
+const batasKuRead = createClient(() => 'https://apaaja.stei.fun/api');
+const quizRequest = createClient(() => {
+  if (!integrationUrl) throw new Error('Layanan sesi kuis belum dikonfigurasi.');
+  return integrationUrl;
+});
+const paceReadPath = integrationUrl ? '/pace' : '';
 export const request = <T,>(path: string, options: Options = {}): Promise<T> => raw(path,options) as Promise<T>;
 export const api = {
+  paceConcepts: () => paceRead(paceReadPath + '/concepts') as Promise<{items:PaceConcept[]}>,
+  paceMaterials: (id: string) => paceRead(paceReadPath + `/concepts/${encodeURIComponent(id)}/materials`) as Promise<{items:PaceMaterial[]}>,
+  startPaceQuiz: (id: string,token: string) => quizRequest('/pace/assessments',{method:'POST',body:{concept_id:id},token}) as Promise<PaceSession>,
+  submitPaceQuiz: (id: string,answers:PaceAnswer[],token: string) => quizRequest(`/pace/assessments/${encodeURIComponent(id)}/submit`,{method:'POST',body:{answers},token}) as Promise<PaceResult>,
+  batasKuFoods: (ids:readonly string[]) => batasKuRead(`/foods?perPage=100&filter=${encodeURIComponent(foodFilter(ids))}`) as Promise<Page<BatasKuFood>>,
   health: () => request<{status:string;service:string}>('/health'),
   destinations: () => request<Page<Destination>>('/ghosting/destinations?perPage=100'),
   destination: (id: string) => request<Destination>(`/ghosting/destinations/${encodeURIComponent(id)}`),

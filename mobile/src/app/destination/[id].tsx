@@ -9,6 +9,7 @@ import {Button,DestinationVisual,Empty,Header,Input,Loading,Notice,Page,Pill,s} 
 import {COLORS as C} from '../../theme/colors';
 import {errorText,FLAG_LABELS,friendlyDate,money} from '../../utils/format';
 import {categoryLabel} from '../../utils/catalogue';
+import {DestinationPartners} from '../../components/DestinationPartners';
 import {destinationAdmission} from '../../data/destinationAdmission';
 
 export default function DestinationScreen() {
@@ -48,6 +49,7 @@ export default function DestinationScreen() {
     <Button title={favorite?'Tempat sudah disimpan':'Simpan tempat'} variant="outline" busy={busy} icon={favorite?'bookmark':'bookmark-outline'} onPress={toggleFavorite}/>
     {d.hidden_gem?<View style={s.card}><Text style={s.h3}>Alasan kurasi hidden gem</Text><Text style={s.body}>{d.curation_reason}</Text></View>:null}
     <View style={s.card}><Text style={s.h2}>Cerita di balik tempat</Text><Text style={s.body}>{d.story||'Cerita lokal belum tersedia.'}</Text><View style={s.divider}/><Text style={s.h3}>Etika berkunjung</Text><Text style={s.body}>{d.etiquette||'Panduan etika belum tersedia.'}</Text><Text style={s.h3}>Catatan akses</Text><Text style={s.body}>{d.access_notes||'Informasi akses belum tersedia.'}</Text><Text style={s.small}>Sumber: {d.source}{'\n'}Diperbarui {d.information_updated_at}</Text></View>
+    {!d.is_demo?<DestinationPartners destination={d}/>:null}
     <View style={s.between}><Text style={s.h2}>Cerita pengunjung</Text><Text style={s.small}>{summary?.total_reviews||0} testimoni</Text></View>
     <View style={s.card}><View style={s.row}><Ionicons name="flag-outline" size={18} color={C.green}/><Text style={[s.h3,{color:C.green}]}>Green flag</Text></View><View style={[s.row,{flexWrap:'wrap'}]}>{Object.entries(summary?.green_flags||{}).map(([k,n])=><Pill key={k} text={`${FLAG_LABELS[k]||k} · ${n}`} tone="green"/>)}</View>{!Object.keys(summary?.green_flags||{}).length?<Text style={s.muted}>Belum ada pengalaman positif yang dibagikan.</Text>:null}<View style={s.divider}/><View style={s.row}><Ionicons name="flag-outline" size={18} color={C.red}/><Text style={[s.h3,{color:C.red}]}>Red flag</Text></View><View style={[s.row,{flexWrap:'wrap'}]}>{Object.entries(summary?.red_flags||{}).map(([k,n])=><Pill key={k} text={`${FLAG_LABELS[k]||k} · ${n}`} tone="red"/>)}</View>{!Object.keys(summary?.red_flags||{}).length?<Text style={s.muted}>Belum ada catatan yang dilaporkan.</Text>:null}<Text style={s.small}>Flag merangkum pengalaman pengguna. Kunjungan belum diverifikasi dan kondisi tempat dapat berubah.</Text></View>
     <Button title={user?'Tulis atau perbarui testimoni':'Masuk untuk berbagi pengalaman'} variant="outline" icon="create-outline" onPress={()=>user?router.push({pathname:'/review/[id]',params:{id}}):router.push('/auth')}/>

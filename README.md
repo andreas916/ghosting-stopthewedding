@@ -69,7 +69,7 @@ npm run lint
 npm test
 ```
 
-Dokumentasi PDF pengumpulan dan README.pdf backend disiapkan dari dokumen editable setelah peninjauan kelompok. Konfirmasi entri API Registry masih menunggu informasi kelas. Integrasi Education & Learning dan Health & Wellbeing belum aktif; kontrak mitra, APK release, serta video mengikuti tahap lanjutan.
+Dokumentasi PDF pengumpulan dan README.pdf backend disiapkan dari dokumen editable setelah peninjauan kelompok. Konfirmasi entri API Registry masih menunggu informasi kelas. Status pengujian integrasi PACE dan BatasKu tercatat di [hasil uji mobile](mobile/docs/HASIL_UJI.md).
 
 ## Katalog budaya Tugas 3
 
@@ -79,7 +79,7 @@ Migrasi PocketBase menambahkan 50 destinasi nyata dari 10 kota, dengan 40 piliha
 - `GET /api/ghosting/destinations/{id}` menyediakan cerita melalui kolom `story`.
 - `GET /api/ghosting/events?dataset=real` mengembalikan event nyata yang tersedia.
 
-Lihat [kontrak API](backend/docs/API_CONTRACT.md) untuk filter dan status data. Layanan integrasi PACE dan BatasKu mengikuti kontrak yang disepakati bersama kedua kelompok.
+Lihat [kontrak API](backend/docs/API_CONTRACT.md) untuk filter dan status data. Detail destinasi memakai katalog BatasKu serta materi dan kuis PACE. [Petunjuk menjalankan integrasi](integration/README.txt) menjelaskan server kuis dan konfigurasi Expo.
 
 ## Konfigurasi
 
