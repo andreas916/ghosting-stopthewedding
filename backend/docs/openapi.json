@@ -668,6 +668,13 @@
             "type": "string",
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
           },
+          "empty_reasons": {
+            "type": "array",
+            "description": "Alasan tambahan dari destinasi otomatis ketika agenda kosong.",
+            "items": {
+              "type": "string"
+            }
+          },
           "unscheduled": {
             "type": "array",
             "items": {

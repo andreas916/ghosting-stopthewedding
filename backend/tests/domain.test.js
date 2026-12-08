@@ -112,3 +112,24 @@ test('unknown cost stays null and is neither free nor included in the known subt
   assert.equal(D.itinerary([d], [], [], {...settings,allow_estimates:false}).agenda.length,0);
   assert.throws(()=>D.itinerary([d], [], [], {...settings,manual_travel_minutes:0}),/Cadangan perpindahan/);
 });
+
+test('Semarang itinerary accepts the Expo Go test settings and returns both visits', () => {
+  const start = first('gstdest00000007'), museum = first('gstdest00000039');
+  const result = D.itinerary(real, [], [], {
+    ...realPrefs, region:'Semarang', start_location_id:start.id, end_time:'15:00', budget:50000,
+    must_visit_ids:[start.id,museum.id],
+  });
+  assert.deepEqual(result.agenda.map(item=>item.destination_id), [start.id,museum.id]);
+  assert.equal(result.total_known_cost,26000);
+  assert.deepEqual(result.empty_reasons,[]);
+});
+
+test('empty automatic itinerary explains the cause even with no mandatory destinations', () => {
+  const start = first('gstdest00000007');
+  const result = D.itinerary([start], [], [], {
+    ...realPrefs, region:'Semarang', start_location_id:start.id, end_time:'08:30',
+  });
+  assert.equal(result.agenda.length,0);
+  assert.deepEqual(result.unscheduled,[]);
+  assert.match(result.empty_reasons[0],/jam selesai/);
+});

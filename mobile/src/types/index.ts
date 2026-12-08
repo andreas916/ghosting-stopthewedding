@@ -19,7 +19,7 @@ export type Agenda = {
 };
 export type Plan = {
   date: string; status: string; agenda: Agenda[]; total_known_cost: number; estimated_finish_time: string;
-  budget: number; start_location_id?: string; end_location_id?: string | null; return_travel_minutes?: number | null; return_travel_source?: string | null; warnings: string[];
+  budget: number; start_location_id?: string; end_location_id?: string | null; return_travel_minutes?: number | null; return_travel_source?: string | null; warnings: string[]; empty_reasons?: string[];
   unscheduled: {destination_id?: string; event_id?: string; name?: string; reason: string}[]; is_demo: boolean;
 };
 export type SavedPlan = {id: string; title: string; preferences: Preferences; plan: Plan};

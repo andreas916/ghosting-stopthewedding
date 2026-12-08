@@ -44,7 +44,7 @@ export default function DestinationScreen() {
     </View>
     {d.is_demo?<Notice text="Data destinasi ini merupakan simulasi untuk pengujian, bukan informasi tempat wisata nyata."/>:null}
     <Text style={s.body}>{d.description}</Text>
-    <Button title={planner.selected.includes(id)?'Lihat dalam rencana':'Tambahkan ke rencana'} icon="trail-sign-outline"
+    <Button title={planner.selected.includes(id)?'Lihat dalam rencana':'Jadikan tempat wajib di Rencana'} icon="trail-sign-outline"
       onPress={()=>{planner.openDestination({id,region:d.region});router.navigate('/planner');}}/>
     <Button title={favorite?'Tempat sudah disimpan':'Simpan tempat'} variant="outline" busy={busy} icon={favorite?'bookmark':'bookmark-outline'} onPress={toggleFavorite}/>
     {d.hidden_gem?<View style={s.card}><Text style={s.h3}>Alasan kurasi hidden gem</Text><Text style={s.body}>{d.curation_reason}</Text></View>:null}

@@ -33,7 +33,7 @@ export function useAuth() {const value=useContext(AuthContext);if(!value)throw n
 
 type PlannerTarget={id:string;region:string};
 type PlannerContextValue={
-  selected:string[]; target:PlannerTarget|null; toggle:(id:string)=>void; clear:()=>void;
+  selected:string[]; target:PlannerTarget|null; toggle:(id:string)=>void; clear:(ids:string[])=>void;
   openDestination:(destination:PlannerTarget)=>void;
 };
 const PlannerContext=createContext<PlannerContextValue>({
@@ -47,6 +47,6 @@ export function PlannerProvider({children}:{children:React.ReactNode}) {
     setSelected(prev=>prev.includes(destination.id)?prev:[...prev,destination.id]);
     setTarget(destination);
   }
-  return <PlannerContext.Provider value={{selected,target,toggle,clear:()=>setSelected([]),openDestination}}>{children}</PlannerContext.Provider>;
+  return <PlannerContext.Provider value={{selected,target,toggle,clear:ids=>setSelected(prev=>prev.filter(id=>!ids.includes(id))),openDestination}}>{children}</PlannerContext.Provider>;
 }
 export const usePlanner=()=>useContext(PlannerContext);

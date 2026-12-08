@@ -156,7 +156,8 @@ function itinerary(destinations, events, travel, body) {
     var finish = begin + duration;
     var back = body.end_location_id ? leg(d.id, body.end_location_id) : { minutes: 0 };
     if (!back) return { ok: false, reason: "Estimasi menuju titik akhir belum tersedia. Isi cadangan menit atau ubah titik akhir." };
-    if (finish > clock(close) || finish + back.minutes > end) return { ok: false, reason: "Waktu kunjungan atau perpindahan melebihi batas" };
+    if (finish > clock(close)) return { ok: false, reason: "Waktu kunjungan tidak muat dalam jam buka destinasi" };
+    if (finish + back.minutes > end) return { ok: false, reason: "Waktu kunjungan dan perpindahan melebihi jam selesai yang dipilih" };
     var knownCost = cost === null ? 0 : cost;
     if (spent + knownCost > budget) return { ok: false, reason: "Biaya kunjungan melebihi anggaran" };
     if (approximate && d.access_notes) notes.push(d.access_notes);
@@ -186,13 +187,22 @@ function itinerary(destinations, events, travel, body) {
     var r = d ? attempt(d.destination, null) : { ok: false, reason: "Destinasi wajib tidak tersedia pada wilayah pilihan" };
     if (!r.ok) unscheduled.push({ destination_id: id, name: d ? d.destination.name : id, reason: r.reason });
   });
-  ranked.forEach(function(r) { if (!used[r.destination.id]) attempt(r.destination, null); });
+  var automaticFailures = new Set();
+  ranked.forEach(function(r) {
+    if (used[r.destination.id]) return;
+    var result = attempt(r.destination, null);
+    if (!result.ok) automaticFailures.add(result.reason);
+  });
+  var emptyReasons = agenda.length ? [] : Array.from(automaticFailures).filter(function(reason) {
+    return !unscheduled.some(function(item) { return item.reason === reason; });
+  });
+  if (!ranked.length && !agenda.length) emptyReasons.push("Belum ada destinasi terbit di daerah tujuan.");
   if (unscheduled.length) warnings.push("Sebagian pilihan wajib atau event tidak terakomodasi; coba kurangi pilihan atau ubah batas perjalanan.");
   if (!agenda.length) warnings.push("Belum ada agenda yang memenuhi data dan batas perjalanan.");
   if (agenda.some(function(item) { return item.cost === null; })) warnings.push("Total hanya mencakup tarif yang diketahui. Kecukupan anggaran akhir masih perlu dikonfirmasi.");
   warnings.push("Biaya hanya tiket atau aktivitas yang tercatat; transportasi, konsumsi, dan biaya lain tidak termasuk.");
   warnings.push("Cek rute, jam buka, dan akses pada tanggal kunjungan.");
   var last = agenda.length && body.end_location_id ? leg(from, body.end_location_id) : null;
-  return { date: visitDate, mode: body.mode, start_location_id: body.start_location_id, end_location_id: body.end_location_id || null, start_time: body.start_time, end_time: body.end_time, agenda: agenda, total_known_cost: spent, budget: budget, return_travel_minutes: last ? last.minutes : null, return_travel_source: last ? last.source : null, estimated_finish_time: hhmm(now + (last ? last.minutes : 0)), unscheduled: unscheduled, status: agenda.length && !unscheduled.length ? "planned" : "partial", warnings: warnings, algorithm: "rule-based-greedy-v1", optimality_guaranteed: false, review_note: "Testimoni adalah pengalaman pengguna, bukan jaminan kondisi atau keamanan." };
+  return { date: visitDate, mode: body.mode, start_location_id: body.start_location_id, end_location_id: body.end_location_id || null, start_time: body.start_time, end_time: body.end_time, agenda: agenda, total_known_cost: spent, budget: budget, return_travel_minutes: last ? last.minutes : null, return_travel_source: last ? last.source : null, estimated_finish_time: hhmm(now + (last ? last.minutes : 0)), unscheduled: unscheduled, empty_reasons: emptyReasons, status: agenda.length && !unscheduled.length ? "planned" : "partial", warnings: warnings, algorithm: "rule-based-greedy-v1", optimality_guaranteed: false, review_note: "Testimoni adalah pengalaman pengguna, bukan jaminan kondisi atau keamanan." };
 }
 module.exports = { GREEN: GREEN, RED: RED, integer: integer, date: date, recommend: recommend, review: review, summary: summary, itinerary: itinerary };
