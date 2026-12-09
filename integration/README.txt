@@ -59,8 +59,17 @@ panel menampilkan pesan gagal dan tombol coba lagi. Sesi kuis, kirim
 jawaban, dan skor memakai permintaan langsung.
 
 Akses penguji melalui HTTPS
-Deploy integration/ sebagai Web Service Node pada akun hosting tim, di luar
-STB. Contoh konfigurasi di Render:
+Opsi Cloudflare Workers Free memakai server yang sama di luar STB.
+Dari integration/ dengan Node.js 22.12+, jalankan:
+  npx wrangler@4.172.1 login
+  npx wrangler@4.172.1 deploy
+  npx wrangler@4.172.1 secret put PACE_PARTNER_API_KEY
+Tempel key resmi pada prompt rahasia. URL workers.dev muncul setelah
+publikasi dan dapat dipakai dengan akhiran /api. Worker memakai URL default
+GHOSTING dan PACE dari server.mjs, kecuali diatur melalui binding lingkungan.
+
+Jika memakai Render, deploy integration/ sebagai Web Service Node pada
+akun hosting tim, di luar STB. Contoh konfigurasi di Render:
 - GitHub repo: andreas916/ghosting-stopthewedding
 - Branch: main
 - Root Directory: integration
