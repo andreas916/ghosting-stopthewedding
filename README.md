@@ -21,6 +21,7 @@ Layanan dan Swagger UI berjalan pada STB melalui PocketBase, Nginx dan Cloudflar
 | --- | --- |
 | `backend/` | Microservice, migrasi, aturan domain, gateway, Docker dan dokumentasi API |
 | `mobile/` | Aplikasi Expo/React Native, navigasi, layanan API, aset dan tes |
+| `integration/` | Layanan kuis PACE, panduan deployment HTTPS, dan tes |
 | `scripts/` | Utilitas penyalinan source pengembangan |
 
 Petunjuk terperinci tersedia pada [README backend](backend/README.md) dan [README mobile](mobile/README.md). Kontrak tersedia sebagai [OpenAPI](backend/docs/openapi.json), [koleksi Postman](backend/postman/GHOSTING.postman_collection.json), dan [kontrak API](backend/docs/API_CONTRACT.md).
@@ -57,7 +58,7 @@ Pada pengujian 23 November 2026, health publik mengembalikan HTTP 200 dan aplika
 
 Contoh itinerary Wilayah Demo, 5 Desember 2026, 08:00–12:00, anggaran Rp50.000, mobil dan minat budaya menghasilkan 3 tempat, total tiket/aktivitas Rp28.000, selesai 11:51.
 
-Pemeriksaan otomatis mencakup 19 tes domain backend, 6 suite integrasi PocketBase, serta 10 tes Jest mobile. Enam suite integrasi juga lulus ketika dijalankan kelompok pada STB. Rincian dan batas buktinya ada pada [hasil uji backend](backend/docs/HASIL_UJI.md) dan [hasil uji mobile](mobile/docs/HASIL_UJI.md).
+Pemeriksaan otomatis mencakup aturan domain backend, suite integrasi PocketBase, tes Jest mobile, dan tes server integrasi PACE. Suite PocketBase juga pernah dijalankan kelompok pada STB. Rincian dan batas buktinya ada pada [hasil uji backend](backend/docs/HASIL_UJI.md) dan [hasil uji mobile](mobile/docs/HASIL_UJI.md).
 
 ```sh
 # Dari backend/
@@ -69,11 +70,11 @@ npm run lint
 npm test
 ```
 
-Dokumentasi PDF pengumpulan dan README.pdf backend disiapkan dari dokumen editable setelah peninjauan kelompok. Konfirmasi entri API Registry masih menunggu informasi kelas. Status pengujian integrasi PACE dan BatasKu tercatat di [hasil uji mobile](mobile/docs/HASIL_UJI.md).
+Status pengujian PACE dan BatasKu tercatat di [hasil uji mobile](mobile/docs/HASIL_UJI.md). Petunjuk akses penguji dan build APK berada di [panduan rilis mobile](mobile/README.md#rilis-android-untuk-penguji).
 
 ## Katalog budaya Tugas 3
 
-Migrasi PocketBase menambahkan 50 destinasi nyata dari 10 kota, dengan 40 pilihan kurasi hidden gem dan cerita budaya pada setiap detail. Data kunjungan yang belum terverifikasi dikirim sebagai `null` dan destinasi tersebut belum bisa dipakai untuk itinerary. Data simulasi tersedia untuk pengujian itinerary.
+Migrasi PocketBase menambahkan 50 destinasi nyata dari 10 kota, dengan 40 pilihan kurasi hidden gem dan cerita budaya pada setiap detail. Perencana menggunakan 50 destinasi nyata dan menandai jam usulan, estimasi perpindahan, serta tarif yang belum diketahui. Wilayah Demo tersedia untuk pengujian data simulasi.
 
 - `GET /api/ghosting/destinations?dataset=real&perPage=100` mengembalikan katalog nyata.
 - `GET /api/ghosting/destinations/{id}` menyediakan cerita melalui kolom `story`.

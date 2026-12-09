@@ -9,6 +9,7 @@
 # Installed packages and generated bundles
 node_modules/
 .expo/
+.wrangler/
 dist/
 coverage/
 *.tsbuildinfo

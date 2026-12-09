@@ -8,6 +8,7 @@ import type {PaceResult,PaceSession} from '../../services/partnerTypes';
 import {Button,Header,Loading,Notice,Page,Pill,s} from '../../components/ui';
 import {errorText} from '../../utils/format';
 import {travelQuizzes} from '../../utils/partnerCatalogue';
+import {PartnerCacheNotice} from '../../components/DestinationPartners';
 
 export default function DestinationQuizScreen() {
   const {id}=useLocalSearchParams<{id:string}>();
@@ -29,9 +30,10 @@ function Materials({id}: {id:string}) {
   const load=useCallback(()=>api.paceMaterials(id),[id]);
   const {data,loading,error,refresh}=useAsync(load);
   const [expanded,setExpanded]=useState(false);
-  const materials=Array.isArray(data?.items)?data.items:[];
+  const materials=data?.items??[];
   return <View style={s.card}>
     <Text style={s.h2}>Materi PACE</Text>
+    {data?.cachedAt!==undefined?<PartnerCacheNotice partner="PACE" cachedAt={data.cachedAt} onRetry={refresh}/>:null}
     {loading?<Loading text="Memuat materi…"/>:error
       ?<><Text style={s.muted}>Materi PACE belum dapat dimuat.</Text><Button title="Muat ulang materi" variant="outline" onPress={refresh}/></>
       :materials.length?<><Button title={expanded?'Tutup materi':'Baca materi'} variant="outline" onPress={()=>setExpanded(!expanded)}/>

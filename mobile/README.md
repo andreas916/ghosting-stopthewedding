@@ -57,10 +57,23 @@ npm run lint
 npm test
 ```
 
-TypeScript, ESLint dan 10 tes Jest lulus. Ekspor web serta bundle Android pernah berhasil dibuat pada implementasi awal; bundle bukan APK. Uji kontrak memakai PocketBase asli dalam database sementara. Uji Android oleh kelompok pada 23 November 2026 membuktikan login/logout, katalog, itinerary, favorit, testimoni dan dua validasi form; lihat [hasil uji](docs/HASIL_UJI.md).
+Lihat [hasil uji](docs/HASIL_UJI.md) untuk skenario Expo Go, hasil uji otomatis, dan cakupan integrasi. Uji kontrak PocketBase dijalankan terpisah dari tes mobile. Untuk integrasi PACE dan BatasKu, buka destinasi nyata seperti Kampung Melayu Semarang.
 
-Pengujian perangkat belum mencakup seluruh operasi hapus, pelaporan/moderasi, validasi form akun, acara, dan pemulihan jaringan terkontrol. Pengujian antarmuka browser belum selesai. Versi web mungkin memerlukan penyesuaian header CORS gateway; salinan konfigurasi tersedia pada `ops/nginx-web.conf` dan belum diterapkan pada STB. Expo Go native tidak mengikuti pembatasan CORS browser.
+## Rilis Android untuk penguji
 
-## Pekerjaan lanjutan
+1. Ikuti [panduan layanan integrasi](../integration/README.txt) untuk memperoleh base URL HTTPS layanan integrasi. Uji `/api/health` dan `/api/pace/concepts` dari jaringan lain. Uji mulai dan kirim kuis PACE melalui Expo Go menggunakan base URL itu.
+2. Buka PowerShell di `mobile/`. Masuk ke akun Expo tim dengan `npx eas-cli@latest login`. Hubungkan aplikasi ke project EAS milik tim dengan `npx eas-cli@latest init`. Pilih project GHOSTING yang sudah ada atau buat project jika ini build pertama tim.
+3. Pada dashboard project Expo, buka **Environment variables** untuk environment **production**. Isi `EXPO_PUBLIC_API_URL=https://stw.stei.site/api` dan `EXPO_PUBLIC_INTEGRATION_URL` dengan base URL HTTPS layanan integrasi. Keduanya URL publik. Key PACE berada di environment server integrasi.
+4. Jalankan `npx eas-cli@latest build --platform android --profile release`. Profil `release` menghasilkan APK distribusi internal. Gunakan kredensial Android project tim. Bila project baru belum punya keystore, EAS dapat membuatkannya.
+5. Unduh hasilnya sebagai `Aplikasi_Release.apk`. Pasang pada perangkat Android dan uji dari data seluler atau jaringan berbeda. Cek ikon dan splash, login akun uji, itinerary Semarang, kuliner BatasKu, dan skor kuis PACE.
+6. Simpan bukti uji perangkat serta tautan APK. Lengkapi pengumpulan dengan URL layanan integrasi, URL repo, laporan pengujian PDF, tautan video kedua anggota, dan berkas lain pada checklist Edunex. Akses akun demo diberikan kepada penguji melalui jalur kelas.
 
-Konfirmasi API Registry dan finalisasi dokumentasi PDF masih diperlukan untuk pengumpulan. Kontrak serta pemanggilan dua API mitra, penanganan gangguan mitra, ikon/splash release, EAS APK dan video mengikuti tahap selanjutnya. Tidak ada klaim integrasi Education atau Health yang sudah berjalan.
+Perintah build dari `mobile/`:
+
+```powershell
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest build --platform android --profile release
+```
+
+Referensi resmi [APK Android via EAS](https://docs.expo.dev/build-reference/apk/) dan [environment build](https://docs.expo.dev/eas/environment-variables/usage/).

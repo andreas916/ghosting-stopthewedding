@@ -32,6 +32,13 @@
         }
       ]
     ],
-    "scheme": "ghosting"
+    "scheme": "ghosting",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9fb22f71-f8a3-41d2-8a2a-27a1cf6c7029"
+      }
+    },
+    "owner": "andreassteis-team"
   }
 }
