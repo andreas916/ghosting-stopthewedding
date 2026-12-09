@@ -80,3 +80,16 @@ Katalog publik PACE dan server integrasi mengembalikan empat topik wisata besert
 | Kampung Batik Laweyan | Kerajinan dan Tradisi | Materi sesuai, kuis selesai, skor dan pembahasan tampil. |
 
 Kosakata Wisata Umum tersedia sebagai pilihan tambahan dan alurnya telah lulus pada uji Expo Go sebelumnya. Pengujian otomatis mencakup pemetaan ketiga tema di aplikasi serta pengambilan materi, pembuatan sesi, dan pengiriman jawaban keempat topik dengan respons simulasi pada server integrasi.
+
+## Verifikasi kandidat rilis · 9 Desember 2026
+
+| Skenario | Lingkungan | Hasil |
+| --- | --- | --- |
+| Ketersediaan layanan publik | HTTP langsung ke GHOSTING, PACE, dan BatasKu | Health GHOSTING berstatus `ok`. Katalog PACE berisi delapan konsep, termasuk empat tema wisata. Detail Kampung Melayu dan dua pangan yang dipetakan terbaca. |
+| PACE terputus setelah data pernah tampil | Expo web pada DOM uji dengan respons HTTP 503 terkontrol | Katalog kuis dan materi yang tersimpan tampil dengan waktu data. Info BatasKu tetap dapat dimuat. |
+| BatasKu terputus lalu pulih | Expo web pada DOM uji dengan respons HTTP 503 terkontrol | Nasi briyani dan roti maryam yang tersimpan tampil dengan pesan gangguan. Muat ulang mengambil data API saat layanan pulih dan menyembunyikan pemberitahuan cache. |
+| Kedua mitra terputus pada kunjungan pertama | Expo web pada DOM uji dengan penyimpanan kosong | Detail Kampung Melayu tetap tampil. Kedua panel menampilkan pesan gagal dan tombol muat ulang. |
+| Tes otomatis | Jest mobile, Node server integrasi, dan domain backend | 26 tes mobile, 6 tes server integrasi, dan 26 tes domain lulus. Tipe TypeScript dan lint lulus. |
+| Paket aplikasi | Expo export | Bundle web dan Android berhasil dihasilkan. Uji pemasangan APK melalui EAS tercatat saat APK tersedia. |
+
+Catatan: hasil simulasi gangguan di atas berasal dari bundle Expo web yang dijalankan di DOM uji, dengan salinan respons sukses dari API publik dan injeksi HTTP 503. Uji yang terkait autentikasi PACE pada perangkat tercatat pada bagian Expo Go. Pengujian APK yang mengakses server integrasi HTTPS dari jaringan berbeda masih menunggu build serta deployment tim.

@@ -49,6 +49,35 @@ EXPO_PUBLIC_INTEGRATION_URL hanya berisi URL. Untuk akses penguji di luar
 LAN, jalankan server pada host di luar STB dengan URL HTTPS dan set variabel
 Expo ke URL tersebut.
 
+Ketahanan mitra
+Aplikasi mencoba API publik terlebih dahulu dengan batas tunggu 8 detik.
+Pada gangguan jaringan, timeout, 408, 429, atau 5xx, aplikasi dapat memakai
+salinan berusia kurang dari 24 jam. Salinan disimpan per URL, termasuk ID
+materi dan filter makanan. Saat memakai salinan, panel menampilkan nama
+mitra, waktu data tersimpan, dan tombol Muat ulang. Jika belum ada salinan,
+panel menampilkan pesan gagal dan tombol coba lagi. Sesi kuis, kirim
+jawaban, dan skor memakai permintaan langsung.
+
+Akses penguji melalui HTTPS
+Deploy integration/ sebagai Web Service Node pada akun hosting tim, di luar
+STB. Contoh konfigurasi di Render:
+- GitHub repo: andreas916/ghosting-stopthewedding
+- Branch: main
+- Root Directory: integration
+- Runtime: Node
+- Build Command: node --version
+- Start Command: node server.mjs
+- Health Check Path: /api/health
+- Environment: NODE_VERSION=24, GHOSTING_API_URL=https://stw.stei.site/api,
+  PACE_API_URL=https://placeholder.stei.site/api, dan PACE_PARTNER_API_KEY
+  berisi key resmi tim. Port HTTP memakai PORT yang disediakan hosting.
+
+Ambil domain HTTPS yang tampil di dashboard. Cek /api/health, lalu
+/api/pace/concepts pada domain itu. Health menampilkan pace_configured
+ketika key terbaca. Bukti akses key adalah sesi yang berhasil dimulai dan
+dinilai dari aplikasi. Base URL untuk APK adalah domain tersebut ditambah
+/api. Jalankan uji dari perangkat pada jaringan berbeda.
+
 Uji
 - node --test integration/server.test.mjs
 - cd mobile, lalu npm run typecheck, npm run lint, dan npm test.
@@ -61,3 +90,18 @@ Uji
 Dokumentasi mitra
 PACE: https://placeholder.stei.site/api/docs
 BatasKu: https://apaaja.stei.fun/api/foods
+
+Kontrak pemanggilan untuk koordinasi antarkelompok
+- PACE (PIC koordinasi: Tyara). GET /api/concepts dan GET
+  /api/concepts/{concept_id}/materials bersifat publik dan mengembalikan
+  objek JSON dengan items. POST /api/partner/learners/{learner_ref}/assessments
+  menerima concept_id dan mengembalikan id sesi serta questions. POST
+  /api/partner/learners/{learner_ref}/assessments/{id}/submit menerima
+  answers dan mengembalikan score, correct, total, serta feedback. Kedua
+  POST menggunakan key PACE pada server integrasi.
+- BatasKu (PIC mengikuti kontak di API Registry kelas). GET /api/foods
+  membaca filter ID pangan dan mengembalikan items berisi nama, informasi
+  porsi, dan nilai per porsi. Pemanggilan katalog bersifat publik.
+- Jika layanan memberi 429, panel baca publik dapat memakai salinan
+  terakhir dan kuis menampilkan pesan untuk mencoba lagi. Batas angka
+  pemanggilan dan kontak pengiriman akhir dikonfirmasi dengan PIC mitra.
